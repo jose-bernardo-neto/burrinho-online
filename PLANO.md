@@ -138,17 +138,22 @@ burrinho-online/
 ### 4.3 Servidor
 
 - **HTTP:**
-  - `GET /api/temas`;
-  - `POST /api/partidas` (valida a configuração, cria a partida e devolve `{ partidaId, token }`);
-  - estáticos da SPA (fallback para `index.html`).
-- **WebSocket** `/ws`: o cliente envia `entrar { partidaId, token }` e recebe o **snapshot completo**.
-- **Estado ao vivo** num `Map<partidaId, Partida>` em memória.
-- **Temporizadores:** ao entrar em `JOGADA` ou `INTERROGACAO` (esta só se tiver cronómetro), o servidor guarda um `prazo` (timestamp) e agenda o `TEMPO_ESGOTADO` com o `seq` atual.
+  - `GET /api/saude`;
+  - `GET /api/temas` → `[{ slug, nome }]`;
+  - `POST /api/partidas` → `201 { ok: true, partidaId, token }`, `400 { ok: false, erros }` (configuração inválida ou `TEMA_INEXISTENTE`) ou `422` (corpo com forma errada);
+  - estáticos da SPA: ficheiro existente ou `index.html`. `/assets/*` com cache imutável; `/api/*` desconhecido → 404.
+- **WebSocket** `/ws`: o cliente envia `entrar { partidaId, token }` e recebe o **snapshot completo**. Depois disso, cada mudança chega a todas as ligações da partida.
+- **Estado ao vivo:** `GestorPartidas` (`src/partidas/gestor.ts`) guarda as partidas num `Map` em memória e aplica as ações através do motor.
+- **Temporizadores:** a cada mudança, o gestor cancela o temporizador anterior e, se houver `prazo`, agenda o `TEMPO_ESGOTADO` com o `seq` atual. Se o temporizador disparar antes do prazo, é reagendado. O relógio e o agendador são injetáveis, por isso os testes controlam o tempo.
 - **Retoma:** `partidaId` e `token` ficam no `localStorage`; ao recarregar, o cliente reentra e recebe o snapshot. O prazo continua a contar no servidor durante a recarga. Um reinício do servidor perde as partidas em curso (aceite no MVP).
-- **Expiração:** partidas inativas há mais de 6 h são removidas da memória.
-- **Token:** no MVP há um token por partida (o dispositivo controla todos os jogadores). No modo remoto haverá um token por jogador.
+- **Expiração:** a cada 10 min são removidas as partidas sem atividade de jogadores há mais de 6 h. Criar, entrar e jogar contam como atividade; os timeouts não.
+- **Token:** no MVP há um token aleatório (24 bytes) por partida, comparado em tempo constante. O dispositivo controla todos os jogadores. No modo remoto haverá um token por jogador.
+- **Variáveis de ambiente:**
+  - `PORT` (3000);
+  - `DATABASE_PATH` (`data/burrinho.db`);
+  - `STATIC_DIR` (`apps/web/dist`; se não existir `index.html`, o servidor só expõe a API e o WebSocket).
 
-### 4.4 Protocolo WebSocket (rascunho)
+### 4.4 Protocolo WebSocket
 
 ```ts
 // cliente → servidor
@@ -162,6 +167,8 @@ burrinho-online/
 { t: 'estado', agoraServidor, partidaId, partida }   // snapshot completo a cada mudança
 { t: 'erro', codigo }
 ```
+
+Códigos de erro: os do motor (`SEQ_DESATUALIZADO`, `FASE_INVALIDA`, `PRAZO_ESGOTADO`, …) mais `MENSAGEM_INVALIDA`, `PARTIDA_INEXISTENTE`, `NAO_AUTORIZADO` e `NAO_ENTROU` (ação antes de `entrar`). Uma ação aceite não tem resposta direta: o novo estado chega pela difusão.
 
 O snapshot inclui `prazo` e `agoraServidor`. Com eles o cliente calcula o desfasamento de relógio e mostra o cronómetro certo.
 
@@ -233,7 +240,7 @@ grafias  (id, entrada_id → entradas, on delete cascade; grafia; ordem — 0 = 
 0. ✅ **Fundações:** Bun workspaces, TS config partilhada, Biome (lint + format), Tailwind.
 1. ✅ **`shared`:** normalização, tipos, protocolo e motor de regras, com testes de todos os cenários da secção 3.
 2. ✅ **Dicionários:** seeds (Países, Animais, Frutas; grafias pt-PT + pt-BR), schema Drizzle, sincronização e carregamento em memória, `GET /api/temas`.
-3. **Servidor:** HTTP, WS, gestor de partidas, temporizadores, retoma e expiração.
+3. ✅ **Servidor:** HTTP, WS, gestor de partidas, temporizadores, retoma, expiração e estáticos da SPA.
 4. **Web:** ecrãs, cliente WS com reconexão automática, sincronização de relógio, teclado.
 5. **Entrega:** Dockerfile, compose de exemplo, workflows de CI e GHCR.
 6. **Afinação:** jogo de ponta a ponta, revisão dos dicionários, acessibilidade básica.

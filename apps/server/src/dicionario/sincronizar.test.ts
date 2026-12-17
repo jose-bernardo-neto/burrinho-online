@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { criarApp } from '../app.ts'
 import { abrirBase } from '../db/ligacao.ts'
+import { GestorPartidas } from '../partidas/gestor.ts'
 import { carregarTemas } from './carregar.ts'
 import { SEEDS, type SeedTema } from './seeds.ts'
 import { sincronizarSeeds } from './sincronizar.ts'
@@ -83,7 +84,8 @@ describe('GET /api/temas', () => {
   test('lista slug e nome dos temas carregados', async () => {
     const db = abrirBase(':memory:')
     sincronizarSeeds(db, [paises, frutas])
-    const app = criarApp({ temas: carregarTemas(db) })
+    const temas = carregarTemas(db)
+    const app = criarApp({ temas, gestor: new GestorPartidas({ temas }) })
     const resposta = await app.handle(new Request('http://localhost/api/temas'))
     expect(await resposta.json()).toEqual([
       { slug: 'frutas', nome: 'Frutas' },
