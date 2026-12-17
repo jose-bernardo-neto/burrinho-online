@@ -1,0 +1,33 @@
+# Exemplo para a VPS. Copiar para docker-compose.yml e ajustar.
+#
+#   docker compose pull && docker compose up -d
+#
+# A porta só fica aberta em 127.0.0.1: o acesso público passa pelo reverse proxy
+# (Nginx, Caddy, Traefik…), que trata do HTTPS. O proxy TEM de permitir o upgrade
+# de WebSocket em /ws. Exemplo para Nginx:
+#
+#   location / {
+#     proxy_pass http://127.0.0.1:3000;
+#     proxy_http_version 1.1;
+#     proxy_set_header Upgrade $http_upgrade;
+#     proxy_set_header Connection "upgrade";
+#     proxy_set_header Host $host;
+#     proxy_read_timeout 1h;
+#   }
+#
+# (O Caddy faz o upgrade sozinho: `reverse_proxy 127.0.0.1:3000` basta.)
+
+services:
+  burrinho:
+    image: ghcr.io/jose-bernardo-neto/burrinho-online:latest
+    container_name: burrinho-online
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - burrinho-dados:/data
+    environment:
+      TZ: Africa/Luanda
+
+volumes:
+  burrinho-dados:

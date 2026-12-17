@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+.git
+.github
+.claude
+apps/server/data
+**/*.db
+**/*.db-*
+.env
+.env.*
+**/*.log
+**/*.test.ts
+apps/server/src/testes
+docker-compose*.yml
+Dockerfile

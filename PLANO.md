@@ -242,7 +242,7 @@ grafias  (id, entrada_id → entradas, on delete cascade; grafia; ordem — 0 = 
 2. ✅ **Dicionários:** seeds (Países, Animais, Frutas; grafias pt-PT + pt-BR), schema Drizzle, sincronização e carregamento em memória, `GET /api/temas`.
 3. ✅ **Servidor:** HTTP, WS, gestor de partidas, temporizadores, retoma, expiração e estáticos da SPA.
 4. ✅ **Web:** ecrãs, cliente WS com reconexão automática, sincronização de relógio, teclado. Identidade arcade (vermelho primário, preto secundário, amarelo em detalhes), Font Awesome, fontes Bungee + Chakra Petch, animações CSS e sons sintetizados com Web Audio (sem ficheiros).
-5. **Entrega:** Dockerfile, compose de exemplo, workflows de CI e GHCR.
+5. ✅ **Entrega:** Dockerfile multi-stage (só dependências de produção do servidor, utilizador `bun`, healthcheck em `/api/saude`, encerramento limpo em SIGTERM), `docker-compose.example.yml`, `ci.yml` (PRs e outras branches) e `docker.yml` (na `main` e em tags `v*`: corre o CI e publica `ghcr.io/jose-bernardo-neto/burrinho-online` para `linux/amd64`).
 6. **Afinação:** jogo de ponta a ponta, revisão dos dicionários, acessibilidade básica.
 
 **Fora do MVP:** salas remotas multi-dispositivo, login, histórico/ranking, aliases em inglês, novos temas.

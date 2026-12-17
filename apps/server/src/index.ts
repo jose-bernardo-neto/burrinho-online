@@ -23,7 +23,7 @@ const temas = carregarTemas(db)
 for (const tema of temas.values()) console.log(`${tema.nome}: ${tema.totalEntradas} entradas`)
 
 const gestor = new GestorPartidas({ temas })
-setInterval(() => {
+const limpeza = setInterval(() => {
   const removidas = gestor.limparInativas()
   if (removidas.length > 0) console.log(`${removidas.length} partida(s) inativa(s) removida(s)`)
 }, LIMPEZA_INTERVALO_MS)
@@ -34,3 +34,13 @@ if (!temEstaticos) console.log(`Sem build da SPA em ${pastaEstaticos}: só API e
 const app = criarApp({ temas, gestor, pastaEstaticos: temEstaticos ? pastaEstaticos : null })
 app.listen(porta)
 console.log(`Burrinho Online a correr em http://localhost:${app.server?.port}`)
+
+// Num contentor o processo é o PID 1, que ignora SIGTERM/SIGINT sem handler.
+for (const sinal of ['SIGTERM', 'SIGINT'] as const) {
+  process.on(sinal, () => {
+    console.log(`${sinal} recebido: a encerrar.`)
+    clearInterval(limpeza)
+    gestor.encerrar()
+    void app.stop().finally(() => process.exit(0))
+  })
+}
