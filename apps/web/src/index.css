@@ -1,1 +1,260 @@
 @import "tailwindcss";
+
+/* ── Identidade: vermelho (primária), preto (secundária), amarelo (detalhes) ── */
+@theme {
+  --font-display: "Bungee", system-ui, sans-serif;
+  --font-corpo: "Chakra Petch", system-ui, sans-serif;
+
+  --color-rubi-300: #ff8a8f;
+  --color-rubi-400: #ff4d57;
+  --color-rubi-500: #e5192b;
+  --color-rubi-600: #c00f20;
+  --color-rubi-700: #8f0a17;
+  --color-rubi-900: #3d0409;
+
+  --color-breu-950: #060607;
+  --color-breu-900: #0d0d10;
+  --color-breu-800: #16161b;
+  --color-breu-700: #202028;
+  --color-breu-600: #2c2c36;
+  --color-breu-500: #3d3d4a;
+  --color-breu-400: #6b6b7b;
+  --color-breu-300: #a0a0ae;
+  --color-breu-100: #ececf1;
+
+  --color-ouro-300: #ffe27a;
+  --color-ouro-400: #ffd23f;
+  --color-ouro-500: #f5b800;
+
+  --animate-pop: pop 260ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  --animate-tremer: tremer 420ms ease-in-out both;
+  --animate-pulsar: pulsar 1.4s ease-in-out infinite;
+  --animate-urgente: urgente 0.5s ease-in-out infinite;
+  --animate-piscar: piscar 1s steps(2, start) infinite;
+  --animate-flutuar: flutuar 2.4s ease-in-out infinite;
+  --animate-carimbo: carimbo 700ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
+  --animate-entrar: entrar 380ms cubic-bezier(0.2, 1, 0.3, 1) both;
+  --animate-subir: subir 500ms cubic-bezier(0.2, 1, 0.3, 1) both;
+  --animate-confete: confete linear forwards;
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.3) rotate(-8deg);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) rotate(0);
+      opacity: 1;
+    }
+  }
+  @keyframes tremer {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-10px);
+    }
+    40% {
+      transform: translateX(9px);
+    }
+    60% {
+      transform: translateX(-6px);
+    }
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes pulsar {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 0 rgb(229 25 43 / 0.55),
+        0 0 24px rgb(229 25 43 / 0.35);
+    }
+    50% {
+      box-shadow:
+        0 0 0 6px rgb(229 25 43 / 0),
+        0 0 36px rgb(229 25 43 / 0.6);
+    }
+  }
+  @keyframes urgente {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.08);
+    }
+  }
+  @keyframes piscar {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes flutuar {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes carimbo {
+    0% {
+      transform: scale(4) rotate(-20deg);
+      opacity: 0;
+      filter: blur(6px);
+    }
+    60% {
+      transform: scale(0.9) rotate(4deg);
+      opacity: 1;
+      filter: blur(0);
+    }
+    100% {
+      transform: scale(1) rotate(-3deg);
+    }
+  }
+  @keyframes entrar {
+    0% {
+      transform: translateY(16px) scale(0.97);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes subir {
+    0% {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes confete {
+    0% {
+      transform: translate3d(0, -10vh, 0) rotate(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(var(--deriva, 0), 110vh, 0) rotate(720deg);
+      opacity: 0.9;
+    }
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-breu-950 font-corpo text-breu-100 antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgb(229 25 43 / 0.22), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 50% 120%, rgb(229 25 43 / 0.12), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      32px 32px,
+      32px 32px;
+    background-attachment: fixed;
+  }
+
+  /* Linhas de varrimento discretas, estilo ecrã de arcada */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.12) 0,
+      rgb(0 0 0 / 0.12) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    z-index: 100;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ouro-400);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-rubi-500);
+    color: white;
+  }
+}
+
+@layer components {
+  /* Peça de letra da mesa, com relevo */
+  .peca {
+    @apply grid place-items-center font-display text-white select-none;
+    background: linear-gradient(
+      180deg,
+      var(--color-rubi-400),
+      var(--color-rubi-600) 55%,
+      var(--color-rubi-700)
+    );
+    border-radius: 0.6rem;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.35),
+      inset 0 -4px 0 rgb(0 0 0 / 0.35),
+      0 6px 0 var(--color-rubi-900),
+      0 10px 24px rgb(0 0 0 / 0.5);
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+  }
+
+  .painel {
+    @apply rounded-2xl border border-breu-700 bg-breu-900/85 backdrop-blur-sm;
+    box-shadow:
+      0 20px 60px rgb(0 0 0 / 0.5),
+      inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  /* Filete amarelo subtil no topo de um painel */
+  .filete-ouro {
+    position: relative;
+  }
+  .filete-ouro::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 1.5rem;
+    width: 3rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-ouro-400);
+    box-shadow: 0 0 12px rgb(255 210 63 / 0.6);
+  }
+
+  .texto-brilho {
+    text-shadow:
+      0 0 18px rgb(229 25 43 / 0.65),
+      0 4px 0 var(--color-rubi-900);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: tem de vencer as classes de animação */
+    animation-duration: 1ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: idem */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: idem */
+    transition-duration: 1ms !important;
+  }
+}

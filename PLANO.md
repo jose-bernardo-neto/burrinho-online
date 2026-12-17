@@ -241,7 +241,7 @@ grafias  (id, entrada_id → entradas, on delete cascade; grafia; ordem — 0 = 
 1. ✅ **`shared`:** normalização, tipos, protocolo e motor de regras, com testes de todos os cenários da secção 3.
 2. ✅ **Dicionários:** seeds (Países, Animais, Frutas; grafias pt-PT + pt-BR), schema Drizzle, sincronização e carregamento em memória, `GET /api/temas`.
 3. ✅ **Servidor:** HTTP, WS, gestor de partidas, temporizadores, retoma, expiração e estáticos da SPA.
-4. **Web:** ecrãs, cliente WS com reconexão automática, sincronização de relógio, teclado.
+4. ✅ **Web:** ecrãs, cliente WS com reconexão automática, sincronização de relógio, teclado. Identidade arcade (vermelho primário, preto secundário, amarelo em detalhes), Font Awesome, fontes Bungee + Chakra Petch, animações CSS e sons sintetizados com Web Audio (sem ficheiros).
 5. **Entrega:** Dockerfile, compose de exemplo, workflows de CI e GHCR.
 6. **Afinação:** jogo de ponta a ponta, revisão dos dicionários, acessibilidade básica.
 
