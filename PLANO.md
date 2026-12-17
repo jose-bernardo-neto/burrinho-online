@@ -111,14 +111,16 @@ burrinho-online/
 │     ├─ src/http/         /api/temas, /api/partidas, ficheiros estáticos da SPA
 │     ├─ src/ws/           ligação, autenticação por token, difusão de estado
 │     ├─ src/partidas/     gestor em memória, temporizadores, expiração
-│     ├─ src/dicionario/   carregamento SQLite → memória, consultas
-│     └─ src/db/           schema Drizzle, migrações, seed
+│     ├─ src/dicionario/   validação e sincronização dos seeds, carregamento SQLite → memória
+│     ├─ src/db/           schema Drizzle e ligação (aplica migrações no arranque)
+│     ├─ drizzle/          migrações SQL geradas (`bun run db:generate`)
+│     └─ seeds/            paises.json, animais.json, frutas.json
 ├─ packages/
 │  └─ shared/
 │     ├─ src/motor/        motor de regras PURO (reducer) + testes
+│     ├─ src/dicionario.ts índice em memória (procura por mesa e por resposta)
 │     ├─ src/normalizar.ts
 │     └─ src/protocolo.ts  tipos das mensagens cliente ↔ servidor
-├─ data/seeds/             paises.json, animais.json, frutas.json
 ├─ Dockerfile
 ├─ docker-compose.example.yml
 ├─ .github/workflows/      ci.yml (testes) + docker.yml (build → GHCR)
@@ -166,15 +168,32 @@ O snapshot inclui `prazo` e `agoraServidor`. Com eles o cliente calcula o desfas
 ### 4.5 Base de dados (SQLite + Drizzle)
 
 ```
-temas    (id, slug, nome)
-entradas (id, tema_id)
-grafias  (id, entrada_id, grafia, chave_com_cedilha, chave_sem_acentos)
-          índice (chave_sem_acentos), índice (entrada_id)
+temas    (id, slug único, nome, versao_seed)
+entradas (id texto estável, ex. "paises:irao"; tema_id → temas, on delete cascade)
+grafias  (id, entrada_id → entradas, on delete cascade; grafia; ordem — 0 = principal)
 ```
 
-- Formato dos seeds: `[{ "grafias": ["Irão", "Irã"] }, { "grafias": ["Guiné-Bissau"] }, …]`. A primeira grafia é a pt-PT e é a que se mostra na interface.
-- Seed a partir de `data/seeds/*.json` no arranque, se a base estiver vazia.
-- No arranque os dicionários são carregados para memória (algumas centenas de entradas por tema), o que dá validação instantânea.
+- **Formato dos seeds** (`apps/server/seeds/*.json`):
+
+  ```json
+  { "slug": "paises", "nome": "Países", "entradas": [["Irão", "Irã"], ["Guiné-Bissau"]] }
+  ```
+
+  A primeira grafia de cada entrada é a pt-PT, mostrada na interface. As restantes são variantes (pt-BR, grafia antiga, nome alternativo) e contam como a mesma palavra.
+- **Validação dos seeds** (no arranque e nos testes):
+  - só letras, `Ç`, espaço simples e hífen simples;
+  - sem espaços a mais nem grafias repetidas;
+  - entradas diferentes não podem coincidir depois de tirar os acentos.
+
+  Um seed inválido impede o arranque do servidor.
+- **Sincronização no arranque:** os seeds são a fonte de verdade.
+  - Tema novo → criado.
+  - Seed alterado (o hash SHA-256 difere de `versao_seed`) → as entradas são substituídas.
+  - Tema sem seed → removido.
+  - Corrigir um dicionário é editar o JSON e reiniciar.
+- **Carregamento:** a seguir à sincronização, os dicionários vão para memória (`criarIndice` do `shared`), o que dá validação instantânea. O índice por chave sem acentos e com cedilha é feito em memória, por isso a base não guarda chaves normalizadas.
+- **Base:** `DATABASE_PATH` (por omissão `data/burrinho.db`, relativo à pasta do servidor).
+- **Volume inicial:** 195 países, 205 animais, 72 frutas.
 - `partidas_historico` fica para depois do MVP.
 
 ### 4.6 Frontend (desktop primeiro, pt-PT)
@@ -211,9 +230,9 @@ grafias  (id, entrada_id, grafia, chave_com_cedilha, chave_sem_acentos)
 
 ## 5. Etapas de implementação
 
-0. **Fundações:** Bun workspaces, TS config partilhada, Biome (lint + format), Tailwind.
-1. **`shared`:** normalização, tipos, protocolo e motor de regras, com testes de todos os cenários da secção 3.
-2. **Dicionários:** seeds (Países, Animais, Frutas; grafias pt-PT + pt-BR), schema Drizzle, seed e carregamento em memória.
+0. ✅ **Fundações:** Bun workspaces, TS config partilhada, Biome (lint + format), Tailwind.
+1. ✅ **`shared`:** normalização, tipos, protocolo e motor de regras, com testes de todos os cenários da secção 3.
+2. ✅ **Dicionários:** seeds (Países, Animais, Frutas; grafias pt-PT + pt-BR), schema Drizzle, sincronização e carregamento em memória, `GET /api/temas`.
 3. **Servidor:** HTTP, WS, gestor de partidas, temporizadores, retoma e expiração.
 4. **Web:** ecrãs, cliente WS com reconexão automática, sincronização de relógio, teclado.
 5. **Entrega:** Dockerfile, compose de exemplo, workflows de CI e GHCR.
