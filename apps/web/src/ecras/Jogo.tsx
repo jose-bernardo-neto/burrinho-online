@@ -18,6 +18,7 @@ import { Logo } from '../componentes/Logo.tsx'
 import { Mesa } from '../componentes/Mesa.tsx'
 import { Modal } from '../componentes/Modal.tsx'
 import { Placar } from '../componentes/Placar.tsx'
+import { Reacoes } from '../componentes/Reacoes.tsx'
 import { Teclado } from '../componentes/Teclado.tsx'
 import { criarPartida, obterTemas } from '../lib/api.ts'
 import type { Sessao } from '../lib/armazenamento.ts'
@@ -113,6 +114,7 @@ export function Jogo({ sessao, aoSair, aoNovaPartida, aoRevanche, aoPartidaPerdi
 
   const nomeTema =
     temas.find((t) => t.slug === partida?.config.tema)?.nome ?? partida?.config.tema ?? ''
+  const tema = { slug: partida?.config.tema ?? '', nome: nomeTema }
 
   const escolherComSom = useCallback(
     (letra: string) => {
@@ -329,18 +331,19 @@ export function Jogo({ sessao, aoSair, aoNovaPartida, aoRevanche, aoPartidaPerdi
         />
       )}
       {partida.fase === 'RESULTADO' && (
-        <PainelResultado partida={partida} nomeTema={nomeTema} aoContinuar={continuar} />
+        <PainelResultado partida={partida} tema={tema} aoContinuar={continuar} />
       )}
       {partida.fase === 'FIM' && (
         <PainelFim
           partida={partida}
-          nomeTema={nomeTema}
+          tema={tema}
           aoRevanche={revanche}
           aoNovaPartida={aoNovaPartida}
           aoInicio={aoSair}
           aCriarRevanche={aCriarRevanche}
         />
       )}
+      <Reacoes partida={partida} />
       {confirmarSaida && (
         <Modal rotulo="Sair da partida">
           <h2 className="mb-3 font-display text-2xl text-white uppercase">Abandonar a partida?</h2>

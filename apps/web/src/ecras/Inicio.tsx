@@ -22,7 +22,7 @@ export function Inicio({ podeContinuar, aoNovaPartida, aoContinuar }: Props) {
 
       <Logo />
       <p className="animate-subir text-center text-breu-300 text-lg [animation-delay:300ms]">
-        O jogo de palavras onde o bluff é permitido…{' '}
+        O jogo de palavras onde mentir é permitido…{' '}
         <span className="text-ouro-400">até seres apanhado.</span>
       </p>
 

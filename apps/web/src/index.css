@@ -36,6 +36,7 @@
   --animate-entrar: entrar 380ms cubic-bezier(0.2, 1, 0.3, 1) both;
   --animate-subir: subir 500ms cubic-bezier(0.2, 1, 0.3, 1) both;
   --animate-confete: confete linear forwards;
+  --animate-reacao: reacao ease-out forwards;
 
   @keyframes pop {
     0% {
@@ -144,6 +145,27 @@
     100% {
       transform: translate3d(var(--deriva, 0), 110vh, 0) rotate(720deg);
       opacity: 0.9;
+    }
+  }
+
+  @keyframes reacao {
+    0% {
+      transform: translate3d(0, 20px, 0) scale(0.5);
+      opacity: 0;
+    }
+    10% {
+      transform: translate3d(0, 0, 0) scale(1.1);
+      opacity: 1;
+    }
+    18% {
+      transform: translate3d(0, -4vh, 0) scale(1);
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(var(--deriva, 0), -55vh, 0) scale(0.9);
+      opacity: 0;
     }
   }
 }

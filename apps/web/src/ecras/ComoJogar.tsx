@@ -26,7 +26,7 @@ const REGRAS = [
     icone: faMagnifyingGlass,
     titulo: 'Interrogar',
     texto:
-      'Achas que é bluff? Interroga quem jogou a última letra: tem de escrever a palavra que tinha em mente. Quem perder leva uma letra, e quem interrogou começa a próxima.',
+      'Achas que está a mentir? Interroga quem jogou a última letra: tem de escrever a palavra que tinha em mente. Quem perder leva uma letra, e quem interrogou começa a próxima.',
   },
   {
     icone: faHourglassEnd,

@@ -19,7 +19,63 @@ export interface Descricao {
 /** Mostra a mesa com o espaço visível (as peças tratam disto à parte). */
 export const mostrarMesa = (mesa: string) => mesa.replaceAll(' ', '␣')
 
-export function descreverResultado(r: Resultado, jogadores: Jogador[], tema: string): Descricao {
+/** Escolhe um elemento de forma estável a partir de uma semente (ex.: o `seq`). */
+export function escolherFrase<T>(lista: readonly T[], semente: number): T {
+  const i = Math.abs(Math.imul(semente + 1, 2654435761)) % lista.length
+  return lista[i] as T
+}
+
+/** Como se fala de uma palavra de cada tema ("nenhum país", "essa fruta"). */
+const NOMES_TEMA: Record<string, { nenhum: string; esse: string }> = {
+  paises: { nenhum: 'nenhum país', esse: 'Esse país' },
+  animais: { nenhum: 'nenhum animal', esse: 'Esse animal' },
+  frutas: { nenhum: 'nenhuma fruta', esse: 'Essa fruta' },
+}
+
+/** Frases para quando a palavra não existe no tema. */
+function fraseNaoExiste(palavra: string, tema: Tema, semente: number): string {
+  const n = NOMES_TEMA[tema.slug] ?? { nenhum: `nada em ${tema.nome}`, esse: 'Isso' }
+  return escolherFrase(
+    [
+      `Seu burlador, não existe ${n.nenhum} ${palavra}!`,
+      `${n.esse} ${palavra} aprendeste aonde, mano?`,
+    ],
+    semente,
+  )
+}
+
+/** Provocações rápidas quando alguém leva uma letra. */
+export const PROVOCACOES = [
+  'Ewwee!',
+  'Vai se borrar!',
+  'Ewwee, mano!',
+  'Tás a ficar burro!',
+  'Ai, ai, ai…',
+] as const
+
+/** Frases para quem completa BURRINHO. */
+export const FRASES_ELIMINACAO = [
+  'Perdeste!',
+  'Caíste!',
+  'Se borraste!',
+  'Tiraste zero!',
+  'Assim estás bem quente!',
+  'Vai mbora dormir!',
+  'Epha, quem pausa não se borra e você não pausou.',
+  'Teimoso sofre!',
+] as const
+
+export interface Tema {
+  slug: string
+  nome: string
+}
+
+export function descreverResultado(
+  r: Resultado,
+  jogadores: Jogador[],
+  tema: Tema,
+  semente: number,
+): Descricao {
   const nome = (i: number) => jogadores[i]?.iniciais ?? '?'
   const mesa = `"${mostrarMesa(r.mesa)}"`
 
@@ -35,8 +91,8 @@ export function descreverResultado(r: Resultado, jogadores: Jogador[], tema: str
         titulo: 'Fecho falhado!',
         detalhe:
           r.motivo === 'JA_USADA'
-            ? `${mesa} já foi usada nesta partida.`
-            : `${mesa} não existe em ${tema}.`,
+            ? `${mesa} já foi usada nesta partida, mano.`
+            : fraseNaoExiste(mostrarMesa(r.mesa), tema, semente),
         tom: 'mau',
       }
     case 'TEMPO_JOGADA':
@@ -47,7 +103,7 @@ export function descreverResultado(r: Resultado, jogadores: Jogador[], tema: str
       }
     case 'INTERROGACAO_VALIDA':
       return {
-        titulo: 'Não era bluff!',
+        titulo: 'Não estava a mentir!',
         detalhe: `${nome(r.interrogado)} tinha mesmo ${r.palavra.toUpperCase()}. ${nome(r.interrogador)} desconfiou mal.`,
         tom: 'mau',
       }
@@ -55,11 +111,11 @@ export function descreverResultado(r: Resultado, jogadores: Jogador[], tema: str
       const resposta = `"${r.resposta ?? ''}"`
       const detalhe = {
         NAO_COMECA_COM_MESA: `${resposta} não começa por ${mesa}.`,
-        NAO_EXISTE: `${resposta} não existe em ${tema}.`,
+        NAO_EXISTE: fraseNaoExiste((r.resposta ?? '').toUpperCase(), tema, semente),
         JA_USADA: `${resposta} já foi usada nesta partida.`,
         TEMPO_ESGOTADO: `${nome(r.interrogado)} não respondeu a tempo.`,
       }[r.motivo]
-      return { titulo: 'Apanhado no bluff!', detalhe, tom: 'mau' }
+      return { titulo: 'Apanhado a mentir!', detalhe, tom: 'mau' }
     }
   }
 }

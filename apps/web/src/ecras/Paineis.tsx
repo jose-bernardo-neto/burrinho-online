@@ -20,7 +20,14 @@ import { type CSSProperties, type FormEvent, useMemo, useState } from 'react'
 import { Botao } from '../componentes/Botao.tsx'
 import { Cronometro } from '../componentes/Cronometro.tsx'
 import { Modal } from '../componentes/Modal.tsx'
-import { descreverPenalizacao, descreverResultado, mostrarMesa } from '../lib/textos.ts'
+import {
+  descreverPenalizacao,
+  descreverResultado,
+  escolherFrase,
+  FRASES_ELIMINACAO,
+  mostrarMesa,
+  type Tema,
+} from '../lib/textos.ts'
 
 const ICONES_RESULTADO: Record<Resultado['tipo'], IconDefinition> = {
   FECHO_VALIDO: faLock,
@@ -95,18 +102,27 @@ export function PainelInterrogacao({ partida, restante, aoResponder }: PropsInte
   )
 }
 
+/** Provocação grande para quem completou BURRINHO. */
+function FraseEliminacao({ semente }: { semente: number }) {
+  return (
+    <p className="animate-carimbo font-display text-2xl text-rubi-400 uppercase [animation-delay:350ms]">
+      {escolherFrase(FRASES_ELIMINACAO, semente)}
+    </p>
+  )
+}
+
 // ── Resultado ────────────────────────────────────────────────────────────────
 
 interface PropsResultado {
   partida: EstadoPartida
-  nomeTema: string
+  tema: Tema
   aoContinuar: () => void
 }
 
-export function PainelResultado({ partida, nomeTema, aoContinuar }: PropsResultado) {
+export function PainelResultado({ partida, tema, aoContinuar }: PropsResultado) {
   const { resultado, jogadores, proximoAComecar } = partida
   if (!resultado) return null
-  const desc = descreverResultado(resultado, jogadores, nomeTema)
+  const desc = descreverResultado(resultado, jogadores, tema, partida.seq)
   const pen = resultado.penalizacao
 
   return (
@@ -137,6 +153,7 @@ export function PainelResultado({ partida, nomeTema, aoContinuar }: PropsResulta
               {pen.eliminado && <FontAwesomeIcon icon={faSkull} />}
               {descreverPenalizacao(pen, jogadores)}
             </p>
+            {pen.eliminado && <FraseEliminacao semente={partida.seq} />}
           </div>
         )}
 
@@ -200,7 +217,7 @@ function Confete() {
 
 interface PropsFim {
   partida: EstadoPartida
-  nomeTema: string
+  tema: Tema
   aoRevanche: () => void
   aoNovaPartida: () => void
   aoInicio: () => void
@@ -209,7 +226,7 @@ interface PropsFim {
 
 export function PainelFim({
   partida,
-  nomeTema,
+  tema,
   aoRevanche,
   aoNovaPartida,
   aoInicio,
@@ -234,10 +251,11 @@ export function PainelFim({
           </h2>
           {resultado && (
             <p className="text-breu-300">
-              {descreverResultado(resultado, jogadores, nomeTema).detalhe}{' '}
+              {descreverResultado(resultado, jogadores, tema, partida.seq).detalhe}{' '}
               {resultado.penalizacao && descreverPenalizacao(resultado.penalizacao, jogadores)}
             </p>
           )}
+          {resultado?.penalizacao?.eliminado && <FraseEliminacao semente={partida.seq} />}
 
           <ol className="flex w-full flex-col gap-2">
             {classificacao.map((j, posicao) => (
