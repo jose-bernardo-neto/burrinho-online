@@ -43,9 +43,16 @@ interface PropsInterrogacao {
   partida: EstadoPartida
   restante: number | null
   aoResponder: (palavra: string) => void
+  /** Modo online: só o interrogado escreve; os outros esperam. */
+  podeResponder?: boolean
 }
 
-export function PainelInterrogacao({ partida, restante, aoResponder }: PropsInterrogacao) {
+export function PainelInterrogacao({
+  partida,
+  restante,
+  aoResponder,
+  podeResponder = true,
+}: PropsInterrogacao) {
   const [palavra, setPalavra] = useState('')
   const { interrogacao, jogadores, mesa, config } = partida
   if (!interrogacao) return null
@@ -60,15 +67,15 @@ export function PainelInterrogacao({ partida, restante, aoResponder }: PropsInte
   return (
     <Modal rotulo="Interrogação" largura="max-w-xl">
       <div className="flex flex-col items-center gap-5 text-center">
-        <span className="grid size-16 animate-urgente place-items-center rounded-full bg-rubi-500 text-3xl text-white shadow-[0_0_30px_rgb(229_25_43/0.6)]">
+        <span className="grid size-16 animate-urgente place-items-center rounded-full bg-rubi-500 text-3xl text-sobre-primaria shadow-[0_0_30px_color-mix(in_srgb,var(--color-rubi-500)_60%,transparent)]">
           <FontAwesomeIcon icon={faBullhorn} />
         </span>
-        <h2 className="font-display text-3xl text-white uppercase">
+        <h2 className="font-display text-3xl text-tinta uppercase">
           <span className="text-rubi-400">{interrogador}</span> interroga{' '}
           <span className="text-rubi-400">{interrogado}</span>!
         </h2>
         <p className="text-breu-300">
-          <strong className="text-white">{interrogado}</strong>, escreve a palavra completa que
+          <strong className="text-tinta">{interrogado}</strong>, escreve a palavra completa que
           tinhas em mente para{' '}
           <strong className="font-display tracking-wider text-ouro-300">
             “{mostrarMesa(mesa)}”
@@ -76,7 +83,12 @@ export function PainelInterrogacao({ partida, restante, aoResponder }: PropsInte
           .
         </p>
         <Cronometro restante={restante} totalSeg={config.tempoInterrogacaoSeg} />
-        <form onSubmit={enviar} className="flex w-full gap-2">
+        {!podeResponder && (
+          <p className="animate-pulse font-display text-breu-300 uppercase">
+            À espera da resposta de {interrogado}…
+          </p>
+        )}
+        <form onSubmit={enviar} className={`flex w-full gap-2 ${podeResponder ? '' : 'hidden'}`}>
           <input
             // biome-ignore lint/a11y/noAutofocus: o interrogado tem de responder já
             autoFocus
@@ -132,13 +144,13 @@ export function PainelResultado({ partida, tema, aoContinuar }: PropsResultado) 
       >
         <span
           className={`grid size-14 place-items-center rounded-full text-2xl ${
-            desc.tom === 'bom' ? 'bg-ouro-400 text-breu-950' : 'bg-rubi-500 text-white'
+            desc.tom === 'bom' ? 'bg-ouro-400 text-breu-950' : 'bg-rubi-500 text-sobre-primaria'
           }`}
         >
           <FontAwesomeIcon icon={ICONES_RESULTADO[resultado.tipo]} />
         </span>
         <h2
-          className={`font-display text-3xl uppercase ${desc.tom === 'bom' ? 'text-ouro-300' : 'texto-brilho text-white'}`}
+          className={`font-display text-3xl uppercase ${desc.tom === 'bom' ? 'text-ouro-300' : 'texto-brilho text-tinta'}`}
         >
           {desc.titulo}
         </h2>
@@ -160,7 +172,7 @@ export function PainelResultado({ partida, tema, aoContinuar }: PropsResultado) 
         {proximoAComecar !== null && (
           <p className="text-breu-300">
             Próxima palavra:{' '}
-            <strong className="font-display text-white">
+            <strong className="font-display text-tinta">
               {jogadores[proximoAComecar]?.iniciais}
             </strong>{' '}
             começa.
@@ -176,7 +188,13 @@ export function PainelResultado({ partida, tema, aoContinuar }: PropsResultado) 
 
 // ── Fim ──────────────────────────────────────────────────────────────────────
 
-const CORES_CONFETE = ['#e5192b', '#ff4d57', '#ffd23f', '#ececf1']
+// Cores do tema ativo (variáveis CSS), para os confetes acompanharem o tema.
+const CORES_CONFETE = [
+  'var(--color-rubi-500)',
+  'var(--color-rubi-400)',
+  'var(--color-ouro-400)',
+  'var(--color-breu-100)',
+]
 
 function Confete() {
   const pecas = useMemo(
@@ -218,7 +236,8 @@ function Confete() {
 interface PropsFim {
   partida: EstadoPartida
   tema: Tema
-  aoRevanche: () => void
+  /** `null` esconde o botão (no modo online a revanche é uma sala nova). */
+  aoRevanche: (() => void) | null
   aoNovaPartida: () => void
   aoInicio: () => void
   aCriarRevanche: boolean
@@ -244,9 +263,9 @@ export function PainelFim({
         <div className="flex flex-col items-center gap-5 text-center">
           <FontAwesomeIcon
             icon={faTrophy}
-            className="animate-flutuar text-6xl text-ouro-400 drop-shadow-[0_0_20px_rgb(255_210_63/0.5)]"
+            className="animate-flutuar text-6xl text-ouro-400 drop-shadow-[0_0_20px_color-mix(in_srgb,var(--color-ouro-400)_50%,transparent)]"
           />
-          <h2 className="texto-brilho font-display text-5xl text-white uppercase">
+          <h2 className="texto-brilho font-display text-5xl text-tinta uppercase">
             {vencedor !== null ? `${jogadores[vencedor]?.iniciais} venceu!` : 'Fim!'}
           </h2>
           {resultado && (
@@ -276,9 +295,11 @@ export function PainelFim({
           </ol>
 
           <div className="flex flex-wrap justify-center gap-3">
-            <Botao icone={faRotateRight} onClick={aoRevanche} disabled={aCriarRevanche} semSom>
-              {aCriarRevanche ? 'A preparar…' : 'Revanche'}
-            </Botao>
+            {aoRevanche && (
+              <Botao icone={faRotateRight} onClick={aoRevanche} disabled={aCriarRevanche} semSom>
+                {aCriarRevanche ? 'A preparar…' : 'Revanche'}
+              </Botao>
+            )}
             <Botao variante="secundario" icone={faPlus} onClick={aoNovaPartida}>
               Nova partida
             </Botao>

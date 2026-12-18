@@ -17,11 +17,11 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANTES: Record<Variante, string> = {
-  primario:
-    'text-white bg-gradient-to-b from-rubi-400 via-rubi-500 to-rubi-600 shadow-[0_5px_0_var(--color-rubi-900),0_10px_24px_rgb(229_25_43/0.35)] hover:brightness-110 active:translate-y-[3px] active:shadow-[0_2px_0_var(--color-rubi-900)]',
+  // Gradiente, relevo e sombra mudam com o tema (ver .botao-primario no CSS).
+  primario: 'botao-primario text-sobre-primaria hover:brightness-110 active:translate-y-[3px]',
   secundario:
-    'text-breu-100 bg-breu-800 border border-breu-600 shadow-[0_5px_0_var(--color-breu-950)] hover:border-rubi-500 hover:text-white active:translate-y-[3px] active:shadow-[0_2px_0_var(--color-breu-950)]',
-  fantasma: 'text-breu-300 hover:text-white hover:bg-breu-800/70',
+    'text-breu-100 bg-breu-800 border border-breu-600 shadow-[0_5px_0_var(--color-breu-950)] hover:border-rubi-500 hover:text-tinta active:translate-y-[3px] active:shadow-[0_2px_0_var(--color-breu-950)]',
+  fantasma: 'text-breu-300 hover:text-tinta hover:bg-breu-800/70',
 }
 
 const TAMANHOS: Record<Tamanho, string> = {
@@ -55,7 +55,7 @@ export function Botao({
       {icone && <FontAwesomeIcon icon={icone} />}
       {children}
       {atalho && (
-        <kbd className="ml-1 rounded border border-white/20 bg-black/25 px-1.5 py-0.5 font-corpo text-[0.65em] font-semibold normal-case tracking-normal">
+        <kbd className="ml-1 hidden rounded border sm:inline border-white/20 bg-black/25 px-1.5 py-0.5 font-corpo text-[0.65em] font-semibold normal-case tracking-normal">
           {atalho}
         </kbd>
       )}

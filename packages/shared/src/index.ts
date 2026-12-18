@@ -1,6 +1,7 @@
 export * from './dicionario.ts'
 export * from './motor/configuracao.ts'
 export * from './motor/motor.ts'
+export * from './motor/permissoes.ts'
 export * from './motor/tipos.ts'
 export * from './normalizar.ts'
 export * from './protocolo.ts'

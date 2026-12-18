@@ -14,7 +14,7 @@ export function BotaoSom() {
       }}
       aria-label={ligado ? 'Desligar som' : 'Ligar som'}
       title={ligado ? 'Desligar som' : 'Ligar som'}
-      className="grid size-10 place-items-center rounded-lg text-breu-300 transition-colors hover:bg-breu-800 hover:text-white"
+      className="grid size-10 place-items-center rounded-lg text-breu-300 transition-colors hover:bg-breu-800 hover:text-tinta"
     >
       <FontAwesomeIcon icon={ligado ? faVolumeHigh : faVolumeXmark} />
     </button>

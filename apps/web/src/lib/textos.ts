@@ -3,6 +3,7 @@
 import type {
   CodigoErroProtocolo,
   ErroConfiguracao,
+  ErroSala,
   Jogador,
   Penalizacao,
   Resultado,
@@ -146,4 +147,21 @@ export const ERROS_ACAO: Partial<Record<CodigoErroProtocolo, string>> = {
   MESA_VAZIA: 'Não há nada para interrogar.',
   RESPOSTA_VAZIA: 'Escreve uma palavra.',
   MENSAGEM_INVALIDA: 'Pedido inválido.',
+  NAO_E_A_TUA_VEZ: 'Calma, não é a tua vez.',
+  DEMASIADAS_MENSAGENS: 'Devagar! Estás a carregar depressa demais.',
+}
+
+export const ERROS_SALA: Record<ErroSala, string> = {
+  SEM_SESSAO: 'Tens de entrar primeiro.',
+  CONTA_NECESSARIA: 'Para criar uma sala precisas de uma conta.',
+  SALA_INEXISTENTE: 'Essa sala não existe (ou já fechou).',
+  SALA_CHEIA: 'A sala está cheia (máximo 8).',
+  SALA_EM_JOGO: 'A partida desta sala já começou.',
+  INICIAIS_INVALIDAS: 'As iniciais têm de ter 2 ou 3 letras (A–Z).',
+  INICIAIS_REPETIDAS: 'Já há alguém com essas iniciais nesta sala.',
+  NAO_E_ANFITRIAO: 'Só o anfitrião pode fazer isso.',
+  NAO_ESTA_NA_SALA: 'Não estás nesta sala.',
+  JOGADORES_INSUFICIENTES: 'São precisos pelo menos 2 jogadores.',
+  SALAS_EXCESSIVAS: 'Já tens 3 salas abertas. Fecha uma antes de criar outra.',
+  REGRAS_INVALIDAS: 'As regras da sala não são válidas.',
 }

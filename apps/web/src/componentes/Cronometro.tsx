@@ -7,12 +7,14 @@ interface Props {
   /** ms que faltam; `null` = sem cronómetro. */
   restante: number | null
   totalSeg: number | null
+  /** Versão pequena, para o cabeçalho do jogo. */
+  compacto?: boolean
 }
 
 const URGENTE_SEG = 5
 
 /** Barra de tempo com contagem; nos últimos segundos pulsa e faz tique. */
-export function Cronometro({ restante, totalSeg }: Props) {
+export function Cronometro({ restante, totalSeg, compacto = false }: Props) {
   const segundos = restante === null ? null : Math.ceil(restante / 1000)
   const ultimoTique = useRef<number | null>(null)
 
@@ -25,6 +27,13 @@ export function Cronometro({ restante, totalSeg }: Props) {
   }, [segundos])
 
   if (restante === null || totalSeg === null || segundos === null) {
+    if (compacto) {
+      return (
+        <span className="flex items-center gap-2 text-breu-400 text-sm" role="timer">
+          <FontAwesomeIcon icon={faInfinity} /> Sem limite
+        </span>
+      )
+    }
     return (
       <div className="flex items-center justify-center gap-2 font-display text-breu-400 text-sm uppercase">
         <FontAwesomeIcon icon={faInfinity} /> Sem limite de tempo
@@ -34,6 +43,36 @@ export function Cronometro({ restante, totalSeg }: Props) {
 
   const fracao = Math.min(1, restante / (totalSeg * 1000))
   const urgente = segundos <= URGENTE_SEG
+
+  if (compacto) {
+    return (
+      <div
+        className={`flex items-center gap-3 rounded-full border px-3 py-1.5 transition-colors ${
+          urgente ? 'border-rubi-400/60 bg-rubi-900/40' : 'border-breu-700 bg-breu-900/60'
+        }`}
+        role="timer"
+        aria-live="off"
+        aria-label={`${segundos} segundos`}
+      >
+        <span
+          className={`flex w-12 items-center gap-1.5 font-display text-lg tabular-nums ${
+            urgente ? 'animate-urgente text-rubi-400' : 'text-tinta'
+          }`}
+        >
+          <FontAwesomeIcon icon={faHourglassHalf} className="text-ouro-400 text-sm" />
+          {segundos}
+        </span>
+        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-breu-700 sm:w-36">
+          <div
+            className={`h-full rounded-full transition-[width] duration-100 ease-linear ${
+              urgente ? 'bg-rubi-400' : 'bg-gradient-to-r from-rubi-600 to-rubi-400'
+            }`}
+            style={{ width: `${fracao * 100}%` }}
+          />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex w-full max-w-xl items-center gap-4" role="timer" aria-live="off">

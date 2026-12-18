@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"],
+    // Código que corre dentro da página (page.evaluate) usa as APIs do browser.
+    "lib": ["ESNext", "DOM"],
+    "noEmit": true
+  },
+  "include": ["."]
+}

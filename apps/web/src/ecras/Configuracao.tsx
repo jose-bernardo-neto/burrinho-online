@@ -25,10 +25,11 @@ import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
 import { Botao } from '../componentes/Botao.tsx'
 import { BotaoSom } from '../componentes/BotaoSom.tsx'
 import { Logo } from '../componentes/Logo.tsx'
-import { criarPartida, obterTemas } from '../lib/api.ts'
+import { Rodape } from '../componentes/Rodape.tsx'
+import { criarPartida, criarSala, obterTemas } from '../lib/api.ts'
 import type { Sessao } from '../lib/armazenamento.ts'
 import { tocar } from '../lib/sons.ts'
-import { ERROS_CONFIGURACAO } from '../lib/textos.ts'
+import { ERROS_CONFIGURACAO, ERROS_SALA } from '../lib/textos.ts'
 
 const ICONES_TEMA: Record<string, IconDefinition> = {
   paises: faEarthEurope,
@@ -48,9 +49,12 @@ const CONFIG_INICIAL: ConfigPartida = {
 }
 
 interface Props {
+  /** local: pass-and-play com a lista de jogadores; online: cria uma sala. */
+  modo?: 'local' | 'online'
   configInicial: ConfigPartida | null
   aoVoltar: () => void
   aoCriada: (sessao: Sessao, config: ConfigPartida) => void
+  aoCriadaSala?: (codigo: string, config: ConfigPartida) => void
 }
 
 function Seccao({
@@ -63,8 +67,8 @@ function Seccao({
   children: ReactNode
 }) {
   return (
-    <section className="painel filete-ouro flex flex-col gap-4 p-6">
-      <h2 className="flex items-center gap-3 font-display text-lg text-white uppercase">
+    <section className="painel filete-ouro flex min-w-0 flex-col gap-4 p-4 sm:p-6">
+      <h2 className="flex items-center gap-3 font-display text-lg text-tinta uppercase">
         <FontAwesomeIcon icon={icone} className="text-rubi-500" />
         {titulo}
       </h2>
@@ -97,8 +101,8 @@ function Opcoes<T extends string | number | boolean>({
             }}
             className={`h-10 rounded-lg px-4 font-display text-sm uppercase transition-colors ${
               ativo
-                ? 'bg-rubi-500 text-white shadow-[0_3px_0_var(--color-rubi-900)]'
-                : 'bg-breu-800 text-breu-300 hover:text-white'
+                ? 'bg-rubi-500 text-sobre-primaria shadow-[0_3px_0_var(--color-rubi-900)]'
+                : 'bg-breu-800 text-breu-300 hover:text-tinta'
             }`}
           >
             {o.rotulo}
@@ -109,10 +113,18 @@ function Opcoes<T extends string | number | boolean>({
   )
 }
 
-export function Configuracao({ configInicial, aoVoltar, aoCriada }: Props) {
+export function Configuracao({
+  modo = 'local',
+  configInicial,
+  aoVoltar,
+  aoCriada,
+  aoCriadaSala,
+}: Props) {
+  const online = modo === 'online'
   const [temas, setTemas] = useState<TemaResumo[] | null>(null)
   const [config, setConfig] = useState<ConfigPartida>(configInicial ?? CONFIG_INICIAL)
   const [novoJogador, setNovoJogador] = useState('')
+  const [minhasIniciais, setMinhasIniciais] = useState(configInicial?.jogadores[0] ?? '')
   const [erros, setErros] = useState<string[]>([])
   const [aEnviar, setAEnviar] = useState(false)
 
@@ -151,6 +163,24 @@ export function Configuracao({ configInicial, aoVoltar, aoCriada }: Props) {
     setAEnviar(true)
     setErros([])
     try {
+      if (online) {
+        const r = await criarSala({
+          tema: config.tema,
+          exigirAcentos: config.exigirAcentos,
+          tempoJogadaSeg: config.tempoJogadaSeg,
+          tempoInterrogacaoSeg: config.tempoInterrogacaoSeg,
+          iniciais: minhasIniciais,
+        })
+        if (r.ok) {
+          tocar('iniciar')
+          aoCriadaSala?.(r.sala.codigo, { ...config, jogadores: [minhasIniciais] })
+        } else {
+          tocar('erro')
+          const detalhes = r.detalhes?.map((e) => ERROS_CONFIGURACAO[e]) ?? []
+          setErros(detalhes.length > 0 ? detalhes : [ERROS_SALA[r.erro]])
+        }
+        return
+      }
       const r = await criarPartida(config)
       if (r.ok) {
         tocar('iniciar')
@@ -168,7 +198,7 @@ export function Configuracao({ configInicial, aoVoltar, aoCriada }: Props) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 p-6">
+    <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-6 p-4 sm:p-6">
       <header className="flex items-center justify-between">
         <Botao variante="fantasma" tamanho="sm" icone={faArrowLeft} onClick={aoVoltar}>
           Voltar
@@ -177,13 +207,13 @@ export function Configuracao({ configInicial, aoVoltar, aoCriada }: Props) {
         <BotaoSom />
       </header>
 
-      <h1 className="texto-brilho text-center font-display text-4xl text-white uppercase">
-        Nova partida
+      <h1 className="texto-brilho text-center font-display text-3xl text-tinta uppercase sm:text-4xl">
+        {online ? 'Nova sala online' : 'Nova partida'}
       </h1>
 
-      <div className="grid animate-subir gap-6 md:grid-cols-2">
+      <div className="grid animate-subir grid-cols-[minmax(0,1fr)] gap-4 sm:gap-6 md:grid-cols-2">
         <Seccao icone={faLayerGroup} titulo="Tema">
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {(temas ?? []).map((t) => {
               const ativo = config.tema === t.slug
               return (
@@ -195,10 +225,10 @@ export function Configuracao({ configInicial, aoVoltar, aoCriada }: Props) {
                     tocar('clique')
                     mudar({ tema: t.slug })
                   }}
-                  className={`flex flex-col items-center gap-3 rounded-xl border-2 p-4 font-display uppercase transition-all ${
+                  className={`flex min-w-0 flex-col items-center gap-2 rounded-xl border-2 p-3 font-display text-sm uppercase transition-all sm:gap-3 sm:p-4 sm:text-base ${
                     ativo
-                      ? 'border-rubi-500 bg-rubi-900/40 text-white shadow-[0_0_24px_rgb(229_25_43/0.35)]'
-                      : 'border-breu-700 bg-breu-800/60 text-breu-300 hover:border-breu-500 hover:text-white'
+                      ? 'border-rubi-500 bg-rubi-900/40 text-tinta shadow-[0_0_24px_color-mix(in_srgb,var(--color-rubi-500)_35%,transparent)]'
+                      : 'border-breu-700 bg-breu-800/60 text-breu-300 hover:border-breu-500 hover:text-tinta'
                   }`}
                 >
                   <FontAwesomeIcon
@@ -213,68 +243,92 @@ export function Configuracao({ configInicial, aoVoltar, aoCriada }: Props) {
           </div>
         </Seccao>
 
-        <Seccao icone={faUsers} titulo={`Jogadores (${jogadores.length}/${MAX_JOGADORES})`}>
-          <form onSubmit={adicionar} className="flex gap-2">
+        {online ? (
+          <Seccao icone={faUsers} titulo="As tuas iniciais">
             <input
-              value={novoJogador}
+              value={minhasIniciais}
               onChange={(e) =>
-                setNovoJogador(e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase())
+                setMinhasIniciais(e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase())
               }
               maxLength={3}
               placeholder="Iniciais (ex.: JN)"
-              aria-label="Iniciais do jogador"
-              className="h-12 min-w-0 flex-1 rounded-xl border border-breu-600 bg-breu-950 px-4 font-display text-xl tracking-widest uppercase placeholder:font-corpo placeholder:text-base placeholder:tracking-normal placeholder:normal-case focus:border-rubi-500 focus:outline-none"
+              aria-label="As tuas iniciais"
+              className="h-12 rounded-xl border border-breu-600 bg-breu-950 px-4 font-display text-xl tracking-widest uppercase placeholder:font-corpo placeholder:text-base placeholder:tracking-normal placeholder:normal-case focus:border-rubi-500 focus:outline-none"
             />
-            <Botao type="submit" icone={faPlus} semSom disabled={jogadores.length >= MAX_JOGADORES}>
-              Juntar
-            </Botao>
-          </form>
-          <ol className="flex flex-col gap-2">
-            {jogadores.map((j, i) => (
-              <li
-                key={j}
-                className="flex animate-entrar items-center gap-3 rounded-xl bg-breu-800/70 py-2 pr-2 pl-4"
+            <p className="text-breu-400 text-sm">
+              Depois de criares a sala, partilha o link ou o código. Os outros entram com as
+              iniciais deles, com ou sem conta.
+            </p>
+          </Seccao>
+        ) : (
+          <Seccao icone={faUsers} titulo={`Jogadores (${jogadores.length}/${MAX_JOGADORES})`}>
+            <form onSubmit={adicionar} className="flex gap-2">
+              <input
+                value={novoJogador}
+                onChange={(e) =>
+                  setNovoJogador(e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase())
+                }
+                maxLength={3}
+                placeholder="Iniciais (ex.: JN)"
+                aria-label="Iniciais do jogador"
+                className="h-12 min-w-0 flex-1 rounded-xl border border-breu-600 bg-breu-950 px-4 font-display text-xl tracking-widest uppercase placeholder:font-corpo placeholder:text-base placeholder:tracking-normal placeholder:normal-case focus:border-rubi-500 focus:outline-none"
+              />
+              <Botao
+                type="submit"
+                icone={faPlus}
+                semSom
+                disabled={jogadores.length >= MAX_JOGADORES}
               >
-                <span className="font-display text-ouro-400 text-sm">{i + 1}º</span>
-                <span className="flex-1 font-display text-xl">{j}</span>
-                <button
-                  type="button"
-                  aria-label={`Subir ${j}`}
-                  disabled={i === 0}
-                  onClick={() => mover(i, -1)}
-                  className="grid size-8 place-items-center rounded-md text-breu-300 hover:bg-breu-700 hover:text-white disabled:opacity-25"
+                Juntar
+              </Botao>
+            </form>
+            <ol className="flex flex-col gap-2">
+              {jogadores.map((j, i) => (
+                <li
+                  key={j}
+                  className="flex animate-entrar items-center gap-3 rounded-xl bg-breu-800/70 py-2 pr-2 pl-4"
                 >
-                  <FontAwesomeIcon icon={faArrowUp} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Descer ${j}`}
-                  disabled={i === jogadores.length - 1}
-                  onClick={() => mover(i, 1)}
-                  className="grid size-8 place-items-center rounded-md text-breu-300 hover:bg-breu-700 hover:text-white disabled:opacity-25"
-                >
-                  <FontAwesomeIcon icon={faArrowDown} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Remover ${j}`}
-                  onClick={() => {
-                    tocar('clique')
-                    mudar({ jogadores: jogadores.filter((x) => x !== j) })
-                  }}
-                  className="grid size-8 place-items-center rounded-md text-breu-300 hover:bg-rubi-700 hover:text-white"
-                >
-                  <FontAwesomeIcon icon={faXmark} />
-                </button>
-              </li>
-            ))}
-            {jogadores.length === 0 && (
-              <li className="text-breu-400">
-                Junta pelo menos {MIN_JOGADORES} jogadores. A ordem conta!
-              </li>
-            )}
-          </ol>
-        </Seccao>
+                  <span className="font-display text-ouro-400 text-sm">{i + 1}º</span>
+                  <span className="flex-1 font-display text-xl">{j}</span>
+                  <button
+                    type="button"
+                    aria-label={`Subir ${j}`}
+                    disabled={i === 0}
+                    onClick={() => mover(i, -1)}
+                    className="grid size-8 place-items-center rounded-md text-breu-300 hover:bg-breu-700 hover:text-tinta disabled:opacity-25"
+                  >
+                    <FontAwesomeIcon icon={faArrowUp} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Descer ${j}`}
+                    disabled={i === jogadores.length - 1}
+                    onClick={() => mover(i, 1)}
+                    className="grid size-8 place-items-center rounded-md text-breu-300 hover:bg-breu-700 hover:text-tinta disabled:opacity-25"
+                  >
+                    <FontAwesomeIcon icon={faArrowDown} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Remover ${j}`}
+                    onClick={() => {
+                      tocar('clique')
+                      mudar({ jogadores: jogadores.filter((x) => x !== j) })
+                    }}
+                    className="grid size-8 place-items-center rounded-md text-breu-300 hover:bg-rubi-700 hover:text-white"
+                  >
+                    <FontAwesomeIcon icon={faXmark} />
+                  </button>
+                </li>
+              ))}
+              {jogadores.length === 0 && (
+                <li className="text-breu-400">
+                  Junta pelo menos {MIN_JOGADORES} jogadores. A ordem conta!
+                </li>
+              )}
+            </ol>
+          </Seccao>
+        )}
 
         <Seccao icone={faGear} titulo="Regras">
           <div className="flex flex-col gap-2">
@@ -324,18 +378,24 @@ export function Configuracao({ configInicial, aoVoltar, aoCriada }: Props) {
         </ul>
       )}
 
-      <div className="flex justify-center pb-6">
+      {/* No telemóvel o botão fica preso ao fundo do ecrã, sempre à mão. */}
+      <div className="vidro sticky bottom-3 z-30 -mx-1 flex justify-center rounded-2xl p-2 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:pb-6 sm:backdrop-blur-none">
         <Botao
           tamanho="lg"
           icone={faFlagCheckered}
           semSom
           onClick={comecar}
-          disabled={aEnviar || jogadores.length < MIN_JOGADORES || temas === null}
-          className="min-w-72"
+          disabled={
+            aEnviar ||
+            temas === null ||
+            (online ? minhasIniciais.length < 2 : jogadores.length < MIN_JOGADORES)
+          }
+          className="w-full sm:w-auto sm:min-w-72"
         >
-          {aEnviar ? 'A preparar…' : 'Começar'}
+          {aEnviar ? 'A preparar…' : online ? 'Criar sala' : 'Começar'}
         </Botao>
       </div>
+      <Rodape className="mt-auto" />
     </main>
   )
 }

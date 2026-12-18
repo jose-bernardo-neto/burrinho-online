@@ -3,15 +3,11 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { MensagemCliente, MensagemServidor, RespostaCriarPartida } from '@burrinho/shared'
-import { criarApp } from './app.ts'
-import { GestorPartidas } from './partidas/gestor.ts'
-import { configTeste, temasTeste } from './testes/auxiliares.ts'
+import { configTeste, montarApp } from './testes/auxiliares.ts'
 
 // ── Servidor real numa porta livre ───────────────────────────────────────────
 
-const temas = temasTeste()
-const gestor = new GestorPartidas({ temas })
-const app = criarApp({ temas, gestor })
+const { app, gestor } = montarApp()
 let base = ''
 
 beforeAll(() => {
@@ -203,12 +199,40 @@ describe('WebSocket /ws', () => {
 describe('ficheiros estáticos da SPA', () => {
   const pasta = mkdtempSync(join(tmpdir(), 'burrinho-spa-'))
   mkdirSync(join(pasta, 'assets'))
-  writeFileSync(join(pasta, 'index.html'), '<!doctype html><title>SPA</title>')
+  writeFileSync(
+    join(pasta, 'index.html'),
+    `<!doctype html><title>SPA</title>
+    <meta name="description" content="Descrição" />
+    <meta property="og:title" content="Burrinho Online" />
+    <meta
+      property="og:description"
+      content="Texto geral"
+    />
+    <meta property="og:url" content="/" />
+    <meta property="og:image" content="/partilha.jpg" />`,
+  )
   writeFileSync(join(pasta, 'assets', 'app-123.js'), 'console.log(1)')
-  const spa = criarApp({ temas, gestor, pastaEstaticos: pasta })
+  writeFileSync(join(pasta, 'sw.js'), '// sw')
+  writeFileSync(join(pasta, 'manifest.webmanifest'), '{"name":"Burrinho Online"}')
+  const { app: spa } = montarApp({ pastaEstaticos: pasta })
   const pedir = (caminho: string) => spa.handle(new Request(`http://localhost${caminho}`))
 
   afterAll(() => rmSync(pasta, { recursive: true, force: true }))
+
+  test('cabeçalhos de segurança em todas as respostas (CSP incluída)', async () => {
+    for (const caminho of ['/', '/api/saude', '/api/auth/get-session']) {
+      const r = await pedir(caminho)
+      expect(r.headers.get('content-security-policy')).toContain("script-src 'self'")
+      expect(r.headers.get('x-frame-options')).toBe('DENY')
+      // Sem HTTPS não se manda HSTS.
+      expect(r.headers.get('strict-transport-security')).toBeNull()
+    }
+  })
+
+  test('as rotas do Better Auth continuam a responder com a SPA montada', async () => {
+    const r = await pedir('/api/auth/get-session')
+    expect(r.status).toBe(200)
+  })
 
   test('serve ficheiros existentes com cache longa para /assets', async () => {
     const r = await pedir('/assets/app-123.js')
@@ -216,10 +240,45 @@ describe('ficheiros estáticos da SPA', () => {
     expect(r.headers.get('cache-control')).toContain('immutable')
   })
 
+  test('PWA: service worker e manifest sem cache HTTP e com o tipo certo', async () => {
+    const sw = await pedir('/sw.js')
+    expect(sw.status).toBe(200)
+    expect(sw.headers.get('cache-control')).toBe('no-cache')
+    expect(sw.headers.get('content-type')).toContain('javascript')
+
+    const manifest = await pedir('/manifest.webmanifest')
+    expect(manifest.headers.get('cache-control')).toBe('no-cache')
+    expect(manifest.headers.get('content-type')).toContain('application/manifest+json')
+    expect(await manifest.json()).toEqual({ name: 'Burrinho Online' })
+  })
+
   test('rotas desconhecidas devolvem o index.html', async () => {
     for (const caminho of ['/', '/partida/abc', '/assets/nao-existe.js', '/%2e%2e/package.json']) {
       expect(await (await pedir(caminho)).text()).toContain('<title>SPA</title>')
     }
+  })
+
+  test('metadados de partilha com URLs absolutos e texto próprio nos convites', async () => {
+    const { configAuth } = montarApp()
+    const base = configAuth.urlBase.replace(/\/$/, '')
+    const inicio = await (await pedir('/')).text()
+    expect(inicio).toContain(`<meta property="og:image" content="${base}/partilha.jpg" />`)
+    expect(inicio).toContain(`<meta property="og:url" content="${base}/" />`)
+    expect(inicio).toContain('content="Burrinho Online"')
+
+    const convite = await pedir('/s/ABC234')
+    expect(convite.headers.get('content-type')).toContain('text/html')
+    const html = await convite.text()
+    expect(html).toContain('<title>Foste convidado para jogar Burrinho · Burrinho Online</title>')
+    expect(html).toContain('content="Foste convidado para jogar Burrinho"')
+    expect(html).toContain('Entra na sala ABC234')
+    expect(html).toContain(`content="${base}/s/ABC234"`)
+    expect(html).not.toContain('Texto geral')
+
+    // Um código inválido não entra no HTML.
+    const estranho = await (await pedir('/s/%22%3E%3Cscript%3E')).text()
+    expect(estranho).not.toContain('<script>')
+    expect(estranho).toContain('content="Burrinho Online"')
   })
 
   test('a API continua a responder e /api desconhecido dá 404', async () => {

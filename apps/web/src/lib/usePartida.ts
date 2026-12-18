@@ -3,9 +3,10 @@ import type {
   EstadoPartida,
   MensagemCliente,
   MensagemServidor,
+  SalaPublica,
 } from '@burrinho/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Sessao } from './armazenamento.ts'
+import type { LigacaoJogo } from './armazenamento.ts'
 
 export type EstadoLigacao = 'a-ligar' | 'ligado' | 'desligado'
 
@@ -16,7 +17,13 @@ export interface ErroRecebido {
 }
 
 const ESPERAS_RECONEXAO_MS = [300, 800, 1500, 3000, 5000]
-const ERROS_FATAIS: CodigoErroProtocolo[] = ['PARTIDA_INEXISTENTE', 'NAO_AUTORIZADO']
+const ERROS_FATAIS: CodigoErroProtocolo[] = [
+  'PARTIDA_INEXISTENTE',
+  'NAO_AUTORIZADO',
+  'SALA_INEXISTENTE',
+  'NAO_ESTA_NA_SALA',
+  'SEM_SESSAO',
+]
 
 /** Lê o seq do último estado recebido (a ref é estável, por isso não entra nas dependências). */
 const seqAtual = (ref: { current: EstadoPartida | null }) => ref.current?.seq ?? 0
@@ -27,11 +34,15 @@ function urlWs(): string {
 }
 
 /**
- * Mantém a ligação à partida: entra com a sessão, recebe snapshots, volta a ligar
- * sozinho se a ligação cair e calcula o desfasamento entre o relógio local e o do servidor.
+ * Mantém a ligação ao jogo (partida local por token, ou sala online pela sessão):
+ * recebe snapshots, volta a ligar sozinho se a ligação cair e calcula o
+ * desfasamento entre o relógio local e o do servidor.
  */
-export function usePartida(sessao: Sessao) {
+export function usePartida(alvo: LigacaoJogo) {
   const [partida, setPartida] = useState<EstadoPartida | null>(null)
+  const [sala, setSala] = useState<SalaPublica | null>(null)
+  /** Modo online: o meu índice na sala/partida. */
+  const [eu, setEu] = useState<number | null>(null)
   const [ligacao, setLigacao] = useState<EstadoLigacao>('a-ligar')
   const [erroFatal, setErroFatal] = useState<CodigoErroProtocolo | null>(null)
   const [ultimoErro, setUltimoErro] = useState<ErroRecebido | null>(null)
@@ -54,7 +65,10 @@ export function usePartida(sessao: Sessao) {
 
       ws.onopen = () => {
         tentativas = 0
-        const entrar: MensagemCliente = { t: 'entrar', ...sessao }
+        const entrar: MensagemCliente =
+          alvo.modo === 'sala'
+            ? { t: 'sala', codigo: alvo.codigo }
+            : { t: 'entrar', partidaId: alvo.partidaId, token: alvo.token }
         ws.send(JSON.stringify(entrar))
       }
 
@@ -69,6 +83,11 @@ export function usePartida(sessao: Sessao) {
           setDesfasamento(m.agoraServidor - Date.now())
           partidaRef.current = m.partida
           setPartida(m.partida)
+          if (m.eu !== undefined) setEu(m.eu)
+          setLigacao('ligado')
+        } else if (m.t === 'sala') {
+          setSala(m.sala)
+          setEu(m.eu)
           setLigacao('ligado')
         } else if (ERROS_FATAIS.includes(m.codigo)) {
           ativo = false
@@ -96,7 +115,7 @@ export function usePartida(sessao: Sessao) {
       wsRef.current?.close()
       wsRef.current = null
     }
-  }, [sessao])
+  }, [alvo])
 
   const enviar = useCallback((m: MensagemCliente) => {
     const ws = wsRef.current
@@ -117,7 +136,7 @@ export function usePartida(sessao: Sessao) {
     continuar: useCallback(() => enviar({ t: 'continuar', seq: seqAtual(partidaRef) }), [enviar]),
   }
 
-  return { partida, ligacao, erroFatal, ultimoErro, desfasamento, ...acoes }
+  return { partida, sala, eu, ligacao, erroFatal, ultimoErro, desfasamento, ...acoes }
 }
 
 /** Milissegundos que faltam até `prazo` (relógio do servidor), atualizado a ~10 fps. */

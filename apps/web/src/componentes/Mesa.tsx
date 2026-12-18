@@ -8,12 +8,12 @@ interface Props {
 function Peca({ letra }: { letra: string }) {
   if (letra === ' ') {
     return (
-      <span className="w-6 sm:w-8">
+      <span className="w-4 sm:w-8">
         <span className="sr-only">espaço</span>
       </span>
     )
   }
-  return <span className="peca size-14 animate-pop text-3xl sm:size-16 sm:text-4xl">{letra}</span>
+  return <span className="peca size-11 animate-pop text-2xl sm:size-16 sm:text-4xl">{letra}</span>
 }
 
 /** A palavra em construção, em peças grandes. */
@@ -27,7 +27,7 @@ export function Mesa({ mesa, previa, tremer }: Props) {
       aria-label={`Mesa: ${mesa || 'vazia'}`}
     >
       {vazia ? (
-        <p className="font-display text-lg text-breu-400 uppercase">
+        <p className="text-balance text-center font-display text-breu-400 uppercase sm:text-lg">
           Mesa vazia <span className="text-ouro-400">·</span> começa a palavra!
         </p>
       ) : (
@@ -38,7 +38,7 @@ export function Mesa({ mesa, previa, tremer }: Props) {
           ))}
           {previa !== undefined && (
             <span
-              className={`grid size-14 place-items-center rounded-[0.6rem] border-2 border-dashed font-display text-3xl sm:size-16 sm:text-4xl ${
+              className={`grid size-11 place-items-center rounded-[0.6rem] border-2 border-dashed font-display text-2xl sm:size-16 sm:text-4xl ${
                 previa ? 'border-ouro-400 text-ouro-300' : 'border-breu-500 text-breu-500'
               }`}
             >

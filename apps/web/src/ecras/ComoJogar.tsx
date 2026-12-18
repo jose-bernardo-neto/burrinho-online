@@ -44,7 +44,7 @@ const REGRAS = [
 export function ComoJogar({ aoFechar }: { aoFechar: () => void }) {
   return (
     <Modal rotulo="Como jogar" largura="max-w-2xl">
-      <h2 className="mb-6 flex items-center gap-3 font-display text-3xl text-white uppercase">
+      <h2 className="mb-6 flex items-center gap-3 font-display text-3xl text-tinta uppercase">
         <FontAwesomeIcon icon={faCircleQuestion} className="text-rubi-500" />
         Como jogar
       </h2>

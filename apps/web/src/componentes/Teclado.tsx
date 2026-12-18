@@ -18,7 +18,12 @@ export function Teclado({ mesa, exigirAcentos, previa, desativado, aoEscolher, a
   const linhas = LINHAS.map((l) => l.split(''))
   if (exigirAcentos) linhas[1]?.push('Ç')
 
-  const tecla = (letra: string, rotulo: string = letra, largura = 'w-11') => {
+  // No telemóvel as teclas dividem a largura (flex-1); a partir de sm têm largura fixa.
+  const tecla = (
+    letra: string,
+    rotulo: string = letra,
+    largura = 'flex-1 max-w-11 sm:w-11 sm:flex-none',
+  ) => {
     const invalida = validarLetra(mesa, letra, exigirAcentos) !== null
     const escolhida = previa === letra
     return (
@@ -27,7 +32,7 @@ export function Teclado({ mesa, exigirAcentos, previa, desativado, aoEscolher, a
         type="button"
         disabled={desativado || invalida}
         onClick={() => aoEscolher(letra)}
-        className={`h-12 ${largura} rounded-lg font-display text-lg transition-all duration-75 active:translate-y-0.5 disabled:opacity-30 ${
+        className={`h-12 min-w-0 ${largura} rounded-lg font-display text-base sm:text-lg transition-all duration-75 active:translate-y-0.5 disabled:opacity-30 ${
           escolhida
             ? 'bg-ouro-400 text-breu-950 shadow-[0_3px_0_var(--color-ouro-500)]'
             : 'bg-breu-800 text-breu-100 shadow-[0_3px_0_var(--color-breu-950)] hover:bg-rubi-600 hover:text-white'
@@ -39,21 +44,24 @@ export function Teclado({ mesa, exigirAcentos, previa, desativado, aoEscolher, a
   }
 
   return (
-    <section className="flex flex-col items-center gap-1.5 select-none" aria-label="Teclado">
+    <section
+      className="flex w-full max-w-xl flex-col items-center gap-1.5 select-none"
+      aria-label="Teclado"
+    >
       {linhas.map((linha) => (
-        <div key={linha.join('')} className="flex gap-1.5">
+        <div key={linha.join('')} className="flex w-full justify-center gap-1 sm:gap-1.5">
           {linha.map((l) => tecla(l))}
         </div>
       ))}
-      <div className="flex gap-1.5">
-        {tecla('-', 'HÍFEN', 'w-24')}
-        {tecla(' ', 'ESPAÇO', 'w-56')}
+      <div className="flex w-full justify-center gap-1 sm:gap-1.5">
+        {tecla('-', 'HÍFEN', 'flex-[2] text-sm sm:w-24 sm:flex-none')}
+        {tecla(' ', 'ESPAÇO', 'flex-[5] text-sm sm:w-56 sm:flex-none')}
         <button
           type="button"
           disabled={desativado || !previa}
           onClick={aoApagar}
           aria-label="Apagar"
-          className="h-12 w-24 rounded-lg bg-breu-800 text-breu-300 shadow-[0_3px_0_var(--color-breu-950)] transition-all hover:text-white active:translate-y-0.5 disabled:opacity-30"
+          className="h-12 flex-[2] rounded-lg bg-breu-800 sm:w-24 sm:flex-none text-breu-300 shadow-[0_3px_0_var(--color-breu-950)] transition-all hover:text-tinta active:translate-y-0.5 disabled:opacity-30"
         >
           <FontAwesomeIcon icon={faDeleteLeft} />
         </button>

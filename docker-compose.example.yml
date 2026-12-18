@@ -12,6 +12,7 @@
 #     proxy_set_header Upgrade $http_upgrade;
 #     proxy_set_header Connection "upgrade";
 #     proxy_set_header Host $host;
+#     proxy_set_header X-Forwarded-For $remote_addr;   # substitui o do cliente
 #     proxy_read_timeout 1h;
 #   }
 #
@@ -26,8 +27,42 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - burrinho-dados:/data
+    # Segredos num ficheiro .env ao lado (nunca no Git). Ver SEGURANCA.md.
+    env_file: .env
     environment:
       TZ: Africa/Luanda
+      # Obrigatórias em produção:
+      #   BETTER_AUTH_SECRET  (gerar com: openssl rand -base64 48)
+      BETTER_AUTH_URL: https://burrinho.exemplo.ao
+      # O proxy acima escreve o IP real aqui (o rate limit depende disto).
+      TRUST_PROXY_HEADER: x-forwarded-for
+      # Só se aceita esse cabeçalho de ligações vindas destes IPs/redes. O padrão
+      # (loopback e redes privadas) serve para um proxy na mesma máquina ou rede Docker.
+      #   TRUSTED_PROXIES: 127.0.0.1,172.16.0.0/12
+      # Email (obrigatório em produção: verificação de conta e recuperação):
+      #   SMTP_URL   ex.: smtps://utilizador:palavra-passe@smtp.fornecedor.com:465  (no .env)
+      EMAIL_FROM: Burrinho Online <nao-responder@burrinho.exemplo.ao>
+      # Estado ao vivo partilhado (salas, partidas, limites). Sem REDIS_URL fica em
+      # memória: serve para 1 réplica, mas perde as partidas num reinício.
+      REDIS_URL: redis://redis:6379
+      # Opcionais (login social; só aparece o que estiver configurado):
+      #   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+      #   FACEBOOK_CLIENT_ID, FACEBOOK_CLIENT_SECRET
+      # URLs de retorno a registar: https://<domínio>/api/auth/callback/google|facebook
+
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:8-alpine
+    container_name: burrinho-redis
+    restart: unless-stopped
+    # Sem portas publicadas: só o contentor do jogo lhe chega (rede do compose).
+    # Os dados ao vivo são efémeros; a persistência protege só contra reinícios.
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - burrinho-redis:/data
 
 volumes:
   burrinho-dados:
+  burrinho-redis:

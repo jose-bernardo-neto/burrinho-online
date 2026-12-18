@@ -77,7 +77,7 @@ export function Reacoes({ partida }: { partida: EstadoPartida | null }) {
           }
         >
           <span className="text-5xl drop-shadow-[0_4px_12px_rgb(0_0_0/0.6)]">{r.emoji}</span>
-          <span className="whitespace-nowrap rounded-full border border-rubi-500/50 bg-breu-900/90 px-3 py-1 text-center font-display text-sm text-white shadow-lg">
+          <span className="whitespace-nowrap rounded-full border border-rubi-500/50 bg-breu-900/90 px-3 py-1 text-center font-display text-sm text-tinta shadow-lg">
             {r.frase}
           </span>
           <span className="font-display text-ouro-400 text-xs">para {r.alvo}</span>

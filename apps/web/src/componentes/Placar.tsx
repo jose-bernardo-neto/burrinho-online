@@ -4,10 +4,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 interface Props {
   partida: EstadoPartida
+  /** Modo online: índice de quem está neste dispositivo. */
+  eu?: number | null
 }
 
 /** Uma ficha por jogador, com as letras de BURRINHO recebidas. */
-export function Placar({ partida }: Props) {
+export function Placar({ partida, eu = null }: Props) {
   const destaque =
     partida.fase === 'JOGADA'
       ? partida.vez
@@ -15,8 +17,9 @@ export function Placar({ partida }: Props) {
         ? (partida.interrogacao?.interrogado ?? null)
         : null
 
+  // No telemóvel desliza na horizontal; as margens automáticas centram quando cabe.
   return (
-    <ul className="flex flex-wrap justify-center gap-3">
+    <ul className="-mx-3 flex max-w-[calc(100%+1.5rem)] snap-x gap-2 overflow-x-auto px-3 pt-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3 sm:overflow-visible sm:p-0">
       {partida.jogadores.map((jogador, i) => {
         const eliminado = jogador.penalizacoes >= MAX_PENALIZACOES
         const ativo = destaque === i
@@ -24,7 +27,7 @@ export function Placar({ partida }: Props) {
         return (
           <li
             key={jogador.iniciais}
-            className={`relative flex min-w-36 flex-col items-center gap-2 rounded-xl border px-4 pt-3 pb-3 transition-all duration-300 ${
+            className={`relative flex min-w-28 shrink-0 snap-center flex-col items-center gap-2 rounded-xl border px-2.5 pt-3 pb-3 transition-all duration-300 first:ml-auto last:mr-auto sm:min-w-36 sm:px-4 sm:first:ml-0 sm:last:mr-0 ${
               ativo
                 ? 'animate-pulsar -translate-y-1 border-rubi-500 bg-rubi-900/40'
                 : vencedor
@@ -42,6 +45,11 @@ export function Placar({ partida }: Props) {
               <span className={eliminado ? 'line-through decoration-rubi-500' : ''}>
                 {jogador.iniciais}
               </span>
+              {eu === i && (
+                <span className="rounded bg-ouro-400 px-1.5 py-0.5 font-display text-[10px] text-breu-950 uppercase">
+                  Tu
+                </span>
+              )}
             </span>
             <span
               className="flex gap-0.5"
@@ -54,9 +62,9 @@ export function Placar({ partida }: Props) {
                   <span
                     // biome-ignore lint/suspicious/noArrayIndexKey: posições fixas de BURRINHO
                     key={j}
-                    className={`grid size-[1.15rem] place-items-center rounded-[3px] font-display text-[0.6rem] ${
+                    className={`grid size-4 place-items-center rounded-[3px] font-display text-[0.55rem] sm:size-[1.15rem] sm:text-[0.6rem] ${
                       recebida
-                        ? 'animate-pop bg-rubi-500 text-white shadow-[0_0_8px_rgb(229_25_43/0.6)]'
+                        ? 'animate-pop bg-rubi-500 text-sobre-primaria shadow-[0_0_8px_color-mix(in_srgb,var(--color-rubi-500)_60%,transparent)]'
                         : 'border border-breu-600 text-breu-500'
                     }`}
                   >

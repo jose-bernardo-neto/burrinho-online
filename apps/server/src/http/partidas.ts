@@ -13,8 +13,8 @@ const corpoCriarPartida = t.Object({
 export function rotasPartidas(gestor: GestorPartidas) {
   return new Elysia().post(
     '/api/partidas',
-    ({ body, status }) => {
-      const resultado = gestor.criar(body) satisfies RespostaCriarPartida
+    async ({ body, status }) => {
+      const resultado = (await gestor.criar(body)) satisfies RespostaCriarPartida
       return resultado.ok ? status(201, resultado) : status(400, resultado)
     },
     { body: corpoCriarPartida },

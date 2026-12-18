@@ -9,6 +9,9 @@ import {
 
 const FORMATO_INICIAIS = /^[A-Z]{2,3}$/
 
+/** Iniciais já normalizadas com 2 ou 3 letras A–Z. */
+export const iniciaisValidas = (iniciais: string): boolean => FORMATO_INICIAIS.test(iniciais)
+
 export function normalizarIniciais(iniciais: string): string {
   return iniciais.trim().toUpperCase()
 }

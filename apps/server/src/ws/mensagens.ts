@@ -30,6 +30,8 @@ export function lerMensagemCliente(dado: unknown): MensagemCliente | null {
       return eTexto(m.partidaId, MAX_ID) && eTexto(m.token, MAX_ID)
         ? { t: 'entrar', partidaId: m.partidaId, token: m.token }
         : null
+    case 'sala':
+      return eTexto(m.codigo, 16) ? { t: 'sala', codigo: m.codigo } : null
     case 'letra':
       return eSeq(m.seq) && eTexto(m.letra, MAX_LETRA) && typeof m.fechar === 'boolean'
         ? { t: 'letra', seq: m.seq, letra: m.letra, fechar: m.fechar }
@@ -47,8 +49,10 @@ export function lerMensagemCliente(dado: unknown): MensagemCliente | null {
   }
 }
 
+export type MensagemJogo = Exclude<MensagemCliente, { t: 'entrar' } | { t: 'sala' }>
+
 /** Traduz uma mensagem de jogo para a ação do motor. */
-export function paraAcao(m: Exclude<MensagemCliente, { t: 'entrar' }>): Acao {
+export function paraAcao(m: MensagemJogo): Acao {
   switch (m.t) {
     case 'letra':
       return { tipo: 'JOGAR_LETRA', seq: m.seq, letra: m.letra, fechar: m.fechar }

@@ -8,31 +8,34 @@ Jogo de palavras multiplayer por turnos, inspirado no _Burrinho_. No MVP joga-se
 
 ## 2. Decisões tomadas
 
-| Tema                     | Decisão                                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Posição da letra         | Só no **fim** da sequência                                                                                     |
-| Fechar palavra           | **Quem põe a letra decide**, com o botão "Fechar palavra"; se for válida, essa pessoa inicia a próxima palavra |
-| Resposta à interrogação  | Tem de começar exatamente com a mesa, existir no dicionário do tema e respeitar as regras da sala              |
-| Tempo da interrogação    | **Configurável**: com ou sem cronómetro e duração própria                                                      |
-| Tempo da jogada esgotado | O **jogador da vez é penalizado**                                                                              |
-| Ecrã de resultado        | Depois de cada palavra terminada, mostra o que aconteceu e espera por **"Continuar"** (cronómetro parado)      |
-| Fim de partida           | Quando resta **apenas um** jogador sem BURRINHO completo                                                       |
-| Ordem dos turnos         | Ordem de cadastro, saltando eliminados                                                                         |
-| Jogadores                | **2 a 8**; iniciais com **2 a 3 letras (A–Z)**, únicas                                                         |
-| Palavras repetidas       | **Proibidas** na mesma partida (por entrada: `Irão` e `Irã` contam como a mesma palavra)                       |
-| Espaço e hífen           | **Contam como letra** (ex.: `COSTA RICA`, `GUINÉ-BISSAU`)                                                      |
-| Acentuação               | A mesa só aceita A–Z, Ç, espaço e hífen; a regra de acento pesa no **fecho** e na **interrogação**             |
-| Grafias                  | Aceitar **pt-PT e pt-BR** (Irão/Irã, Quénia/Quênia, Vietname/Vietnã)                                           |
-| Plataforma               | **Desktop primeiro** (teclado físico + teclado virtual)                                                        |
-| Início do turno          | **Direto**, sem ecrã de transição entre jogadores                                                              |
-| Recarregar página        | A partida é **retomada**                                                                                       |
-| Temas                    | Países, Animais, Frutas, **sem aliases em inglês**                                                             |
-| Base de dados            | **SQLite** (`bun:sqlite` + Drizzle)                                                                            |
-| Histórico de partidas    | Fora do MVP                                                                                                    |
-| Estrutura                | **Monorepo** com Bun workspaces                                                                                |
-| Estilo                   | **Tailwind CSS**                                                                                               |
-| Deploy                   | VPS própria via **Docker**; imagem construída no GitHub Actions e publicada no **GHCR**                        |
-| Idioma da interface      | **pt-PT**                                                                                                      |
+| Tema                     | Decisão                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Posição da letra         | Só no **fim** da sequência                                                                                         |
+| Fechar palavra           | **Quem põe a letra decide**, com o botão "Fechar palavra"; se for válida, essa pessoa inicia a próxima palavra     |
+| Resposta à interrogação  | Tem de começar exatamente com a mesa, existir no dicionário do tema e respeitar as regras da sala                  |
+| Tempo da interrogação    | **Configurável**: com ou sem cronómetro e duração própria                                                          |
+| Tempo da jogada esgotado | O **jogador da vez é penalizado**                                                                                  |
+| Ecrã de resultado        | Depois de cada palavra terminada, mostra o que aconteceu e espera por **"Continuar"** (cronómetro parado)          |
+| Fim de partida           | Quando resta **apenas um** jogador sem BURRINHO completo                                                           |
+| Ordem dos turnos         | Ordem de cadastro, saltando eliminados                                                                             |
+| Jogadores                | **2 a 8**; iniciais com **2 a 3 letras (A–Z)**, únicas                                                             |
+| Palavras repetidas       | **Proibidas** na mesma partida (por entrada: `Irão` e `Irã` contam como a mesma palavra)                           |
+| Espaço e hífen           | **Contam como letra** (ex.: `COSTA RICA`, `GUINÉ-BISSAU`)                                                          |
+| Acentuação               | A mesa só aceita A–Z, Ç, espaço e hífen; a regra de acento pesa no **fecho** e na **interrogação**                 |
+| Grafias                  | Aceitar **pt-PT e pt-BR** (Irão/Irã, Quénia/Quênia, Vietname/Vietnã)                                               |
+| Plataforma               | **Desktop primeiro** (teclado físico + teclado virtual)                                                            |
+| Início do turno          | **Direto**, sem ecrã de transição entre jogadores                                                                  |
+| Recarregar página        | A partida é **retomada**                                                                                           |
+| Temas                    | Países, Animais, Frutas, **sem aliases em inglês**                                                                 |
+| Base de dados            | **SQLite** (`bun:sqlite` + Drizzle)                                                                                |
+| Histórico de partidas    | Fora do MVP                                                                                                        |
+| Estrutura                | **Monorepo** com Bun workspaces                                                                                    |
+| Estilo                   | **Tailwind CSS**                                                                                                   |
+| Deploy                   | VPS própria via **Docker**; imagem construída no GitHub Actions e publicada no **GHCR**                            |
+| Idioma da interface      | **pt-PT**                                                                                                          |
+| Contas                   | **Better Auth**: email + palavra-passe, Google e Facebook                                                          |
+| Multiplayer online       | Salas com **link + código**; quem cria a sala tem conta, os convidados podem entrar **sem conta** (sessão anónima) |
+| Pass-and-play            | Continua disponível **sem login**                                                                                  |
 
 ## 3. Regras formalizadas
 
@@ -151,7 +154,10 @@ burrinho-online/
 - **Variáveis de ambiente:**
   - `PORT` (3000);
   - `DATABASE_PATH` (`data/burrinho.db`);
-  - `STATIC_DIR` (`apps/web/dist`; se não existir `index.html`, o servidor só expõe a API e o WebSocket).
+  - `STATIC_DIR` (`apps/web/dist`; se não existir `index.html`, o servidor só expõe a API e o WebSocket);
+  - `REDIS_URL` / `REDIS_PREFIX` (estado ao vivo partilhado; sem eles fica em memória);
+  - `SMTP_URL` / `EMAIL_FROM` (obrigatórias em produção; sem elas, fora de produção, os emails vão para a caixa em memória);
+  - `TRUSTED_PROXIES` (IPs/redes de onde se aceita `TRUST_PROXY_HEADER`; por omissão loopback e redes privadas).
 
 ### 4.4 Protocolo WebSocket
 
@@ -235,6 +241,44 @@ grafias  (id, entrada_id → entradas, on delete cascade; grafia; ordem — 0 = 
   - imagem: `ghcr.io/<owner>/burrinho-online`.
 - **`docker-compose.example.yml`** para a VPS, com uma nota: o reverse proxy tem de permitir upgrade de WebSocket.
 
+### 4.8 Contas e salas online
+
+- **Better Auth** montado em `/api/auth/*`, com o adaptador Drizzle na mesma SQLite (tabelas `user`, `session`, `account`, `verification`).
+  - Email + palavra-passe (mín. 8 caracteres), com **verificação de email obrigatória**: o registo não dá sessão; o link de confirmação inicia a sessão e volta à página de onde a pessoa veio. A verificação e a recuperação usam a porta `PortaEmail` (ver 4.9).
+  - Google e Facebook só ficam ativos se as variáveis `GOOGLE_CLIENT_ID/SECRET` e `FACEBOOK_CLIENT_ID/SECRET` existirem.
+  - Plugin `anonymous` para convidados sem conta.
+  - Variáveis: `BETTER_AUTH_SECRET` (obrigatória em produção), `BETTER_AUTH_URL` (URL pública), `TRUSTED_ORIGINS`.
+- **Salas** no mesmo armazenamento das partidas (`GestorSalas`, ver 4.9).
+  - O anfitrião (conta não anónima) cria a sala com tema, regras e as suas iniciais. Recebe um código de 6 caracteres e o link `/s/CODIGO`.
+  - Quem abre o link entra com as suas iniciais (se não tiver sessão, o cliente cria uma anónima).
+  - No lobby, o anfitrião expulsa jogadores e começa a partida (2 a 8). A ordem dos turnos é a ordem de entrada.
+  - Cada jogador fica ligado ao seu índice: só o jogador da vez joga ou interroga, só o interrogado responde, e qualquer membro pode continuar (`jogadorPodeAgir` no `shared`).
+- **HTTP:** `POST /api/salas`, `GET /api/salas/:codigo`, `POST /api/salas/:codigo/{entrar,sair,expulsar,iniciar}`; `GET /api/config` diz que logins sociais estão ativos.
+- **WS:** a sessão vem do cookie no upgrade, com verificação do `Origin`. `{t:'sala', codigo}` subscreve a sala; o servidor envia `{t:'sala', sala, eu}` e, durante o jogo, `estado` com `eu`.
+- **Testes:** integração no servidor, ponta a ponta com Playwright (Chrome do sistema localmente) e teste de stress com 100 utilizadores simultâneos (`bun run stress`).
+
+### 4.9 Portas e adaptadores
+
+- **Portas** (`apps/server/src/portas/`): `PortaEmail` e `Armazenamento` = `ColecaoVersionada` (partidas e salas: leitura, escrita com versão esperada, índice por dono, expiração por inatividade) + `Barramento` (pub/sub) + `Contadores` (janela fixa, para os rate limits nossos e do Better Auth) + `Presencas` (quem está ligado ao lobby).
+- **Adaptadores** (`apps/server/src/adaptadores/`): `memoria/` (uma instância, testes) e `redis/` (cliente Redis do Bun, scripts Lua para as escritas atómicas, pub/sub num cliente dedicado); `email/memoria.ts` (caixa em `GET /api/dev/emails`, só fora de produção) e `email/smtp.ts` (nodemailer).
+- **Composição** em `infra/composicao.ts`, a partir das variáveis de ambiente. Os mesmos testes de contrato correm contra os dois adaptadores (`TEST_REDIS_URL` liga os de Redis).
+- **Várias réplicas:** cada ação lê o estado, aplica o motor e grava com a versão lida; num conflito repete. O novo estado é publicado no barramento e cada réplica envia-o às suas ligações. Cada réplica com jogadores ligados agenda o tempo esgotado, e o `seq` faz com que só um seja aplicado.
+
+### 4.10 Temas visuais
+
+- Três temas, escolhidos no ícone de paleta do início e guardados no dispositivo (`burrinho:tema-visual`): **Oceano** (padrão: branco e azul, Plus Jakarta Sans), **Arcada** (vermelho, preto e amarelo, Bungee + Chakra Petch) e **Minimal** (preto e branco ao estilo Vercel, Geist e Geist Mono).
+- O início tem uma imagem de fundo (cubos azuis) com um véu na cor do tema, painéis de vidro (`.vidro`: translúcido com desfoque) e o rodapé "Desenvolvido por Um Programador Qualquer" nos ecrãs de menu.
+- Animações ao estilo Apple: entrar com desfoque e escala (`animate-entrar`, `animate-subir`, `animate-surgir`) e sair do mesmo modo (`animate-sair`); `<Presenca>` mantém as janelas montadas durante a saída.
+- No jogo, o cronómetro da jogada fica no cabeçalho (versão compacta) e não na mesa.
+- Cada tema redefine as variáveis das paletas (`rubi` = primária, `breu` = neutros, `ouro` = detalhes, `tinta` = texto forte, `sobre-primaria`) em `:root[data-tema="…"]`, e ajusta botão primário, peças, painéis e fundo.
+- `/tema.js` aplica o tema antes do React arrancar (sem flash e sem script inline, por causa da CSP).
+
+### 4.11 Telemóvel e PWA
+
+- **Telemóvel:** grelhas com `minmax(0,1fr)` (nada empurra a largura), margens menores abaixo de `sm`, teclado do ecrã com teclas elásticas, placar a deslizar na horizontal, "Jogar" a toda a largura, cabeçalho do jogo só com ícones, botão "Começar" preso ao fundo na configuração e janelas com scroll interno. Teste: `e2e/pwa.e2e.ts › telemóvel` (375×812, sem scroll horizontal).
+- **PWA:** `manifest.webmanifest` (ícones 192/512 e maskable), `sw.js` (páginas: rede primeiro com `/offline.html` sem rede; `/assets`: cache primeiro; `/api` e `/ws` nunca em cache), registado em qualquer build exceto no servidor do Vite. O servidor manda `sw.js`, o manifest, `tema.js` e `offline.html` com `no-cache`.
+- **Instalar:** botão "Instalar app" no início (diálogo nativo no Chrome/Edge/Android; no iPhone, instruções para «Adicionar ao ecrã principal»); esconde-se quando a app já está instalada. A cor da barra do sistema acompanha o tema.
+
 ## 5. Etapas de implementação
 
 0. ✅ **Fundações:** Bun workspaces, TS config partilhada, Biome (lint + format), Tailwind.
@@ -244,5 +288,10 @@ grafias  (id, entrada_id → entradas, on delete cascade; grafia; ordem — 0 = 
 4. ✅ **Web:** ecrãs, cliente WS com reconexão automática, sincronização de relógio, teclado. Identidade arcade (vermelho primário, preto secundário, amarelo em detalhes), Font Awesome, fontes Bungee + Chakra Petch, animações CSS e sons sintetizados com Web Audio (sem ficheiros).
 5. ✅ **Entrega:** Dockerfile multi-stage (só dependências de produção do servidor, utilizador `bun`, healthcheck em `/api/saude`, encerramento limpo em SIGTERM), `docker-compose.example.yml`, `ci.yml` (PRs e outras branches) e `docker.yml` (na `main` e em tags `v*`: corre o CI e publica `ghcr.io/jose-bernardo-neto/burrinho-online` para `linux/amd64`).
 6. **Afinação:** jogo de ponta a ponta, revisão dos dicionários, acessibilidade básica.
+7. ✅ **Contas:** Better Auth (email + palavra-passe, Google, Facebook, sessões anónimas).
+8. ✅ **Salas online:** convites por link e código, lobby, turnos por jogador.
+9. ✅ **Testes de sistema:** ponta a ponta (Playwright), stress com 100 utilizadores e revisão de segurança (`SEGURANCA.md`).
+10. ✅ **Escala e segurança:** portas e adaptadores (memória/Redis, memória/SMTP), verificação de email obrigatória, lacunas altas e médias corrigidas.
+11. ✅ **Temas visuais:** Arcada, Oceano e Minimal.
 
-**Fora do MVP:** salas remotas multi-dispositivo, login, histórico/ranking, aliases em inglês, novos temas.
+**Fora do MVP:** histórico/ranking, aliases em inglês, novos temas de palavras.

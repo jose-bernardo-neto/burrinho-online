@@ -1,4 +1,11 @@
-import type { Configuracao, RespostaCriarPartida, TemaResumo } from '@burrinho/shared'
+import type {
+  ConfigPublica,
+  Configuracao,
+  PedidoCriarSala,
+  RespostaCriarPartida,
+  RespostaSala,
+  TemaResumo,
+} from '@burrinho/shared'
 
 export async function obterTemas(): Promise<TemaResumo[]> {
   const r = await fetch('/api/temas')
@@ -15,3 +22,36 @@ export async function criarPartida(config: Configuracao): Promise<RespostaCriarP
   if (r.status === 201 || r.status === 400) return (await r.json()) as RespostaCriarPartida
   throw new Error(`Falha ao criar a partida (${r.status})`)
 }
+
+export async function obterConfig(): Promise<ConfigPublica> {
+  const r = await fetch('/api/config')
+  if (!r.ok) return { sociais: [] }
+  return (await r.json()) as ConfigPublica
+}
+
+// ── Salas online ─────────────────────────────────────────────────────────────
+
+async function pedidoSala(metodo: 'GET' | 'POST', caminho: string, corpo?: unknown) {
+  const r = await fetch(`/api/salas${caminho}`, {
+    method: metodo,
+    credentials: 'same-origin',
+    headers: corpo === undefined ? undefined : { 'content-type': 'application/json' },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  })
+  try {
+    return (await r.json()) as RespostaSala
+  } catch {
+    throw new Error(`Falha no pedido (${r.status})`)
+  }
+}
+
+export const criarSala = (pedido: PedidoCriarSala) => pedidoSala('POST', '', pedido)
+export const verSala = (codigo: string) => pedidoSala('GET', `/${encodeURIComponent(codigo)}`)
+export const entrarNaSala = (codigo: string, iniciais: string) =>
+  pedidoSala('POST', `/${encodeURIComponent(codigo)}/entrar`, { iniciais })
+export const sairDaSala = (codigo: string) =>
+  pedidoSala('POST', `/${encodeURIComponent(codigo)}/sair`)
+export const expulsarDaSala = (codigo: string, iniciais: string) =>
+  pedidoSala('POST', `/${encodeURIComponent(codigo)}/expulsar`, { iniciais })
+export const iniciarSala = (codigo: string) =>
+  pedidoSala('POST', `/${encodeURIComponent(codigo)}/iniciar`)
