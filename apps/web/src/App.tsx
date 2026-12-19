@@ -5,6 +5,7 @@ import { Entrar } from './ecras/Entrar.tsx'
 import { EntrarSala } from './ecras/EntrarSala.tsx'
 import { Inicio } from './ecras/Inicio.tsx'
 import { Jogo } from './ecras/Jogo.tsx'
+import { MinhasSalas } from './ecras/MinhasSalas.tsx'
 import { Redefinir } from './ecras/Redefinir.tsx'
 import {
   gravarSala,
@@ -25,6 +26,7 @@ type Ecra =
   | { nome: 'entrar'; motivo?: string; depois: Ecra }
   | { nome: 'entrar-sala'; codigo?: string }
   | { nome: 'redefinir'; token: string | null }
+  | { nome: 'salas' }
   | { nome: 'jogo'; alvo: LigacaoJogo }
 
 const RE_LINK_SALA = /^\/s\/([A-Za-z0-9-]{4,16})\/?$/
@@ -120,6 +122,7 @@ export function App() {
           aoEntrarComCodigo={() => setEcra({ nome: 'entrar-sala' })}
           aoVoltarASala={() => salaGuardada && entrarNaSala(salaGuardada)}
           aoEntrarConta={() => setEcra({ nome: 'entrar', depois: { nome: 'inicio' } })}
+          aoVerSalas={() => setEcra({ nome: 'salas' })}
           aoSairConta={async () => {
             await authCliente.signOut()
             gravarSala(null)
@@ -160,6 +163,20 @@ export function App() {
           codigoInicial={ecra.codigo}
           aoVoltar={() => setEcra({ nome: 'inicio' })}
           aoEntrou={entrarNaSala}
+        />
+      )
+    case 'salas':
+      return (
+        <MinhasSalas
+          aoVoltar={() => setEcra({ nome: 'inicio' })}
+          aoEntrar={entrarNaSala}
+          aoCriarSala={criarSala}
+          aoEncerrada={(codigo) => {
+            if (salaGuardada === codigo) {
+              gravarSala(null)
+              setSalaGuardada(null)
+            }
+          }}
         />
       )
     case 'redefinir':

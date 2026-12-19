@@ -1,4 +1,4 @@
-import type { ErroSala, RespostaSala } from '@burrinho/shared'
+import type { ErroSala, RespostaMinhasSalas, RespostaSala } from '@burrinho/shared'
 import { Elysia, t } from 'elysia'
 import { type Auth, utilizadorDoPedido } from '../auth/auth.ts'
 import type { GestorSalas } from '../salas/gestor-salas.ts'
@@ -47,6 +47,24 @@ export function rotasSalas(salas: GestorSalas, auth: Auth) {
         return responder(salas.criar(utilizador, body), status, 201)
       },
       { body: corpoCriarSala },
+    )
+    .get('/minhas', async ({ utilizador, status }) => {
+      if (!utilizador) return status(401, semSessao)
+      const resposta: RespostaMinhasSalas = {
+        ok: true,
+        salas: await salas.minhas(utilizador.id),
+        maximo: salas.maximoSalas,
+      }
+      return resposta
+    })
+    .post(
+      '/:codigo/encerrar',
+      async ({ params, utilizador, status }) => {
+        if (!utilizador) return status(401, semSessao)
+        const r = await salas.encerrar(params.codigo, utilizador.id)
+        return r.ok ? r : status(ESTADO_POR_ERRO[r.erro], r)
+      },
+      { params: parametros },
     )
     .get(
       '/:codigo',

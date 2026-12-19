@@ -62,6 +62,15 @@ export type RespostaSala =
   | { ok: true; sala: SalaPublica; eu: number | null }
   | { ok: false; erro: ErroSala; detalhes?: (ErroConfiguracao | 'TEMA_INEXISTENTE')[] }
 
+/** Sala aberta por mim (anfitrião), para a gerir em "As minhas salas". */
+export interface ResumoSala extends SalaPublica {
+  /** Última atividade (ms epoch). */
+  atividade: number
+}
+
+export type RespostaMinhasSalas =
+  { ok: true; salas: ResumoSala[]; maximo: number } | { ok: false; erro: 'SEM_SESSAO' }
+
 export interface ConfigPublica {
   /** Logins sociais ativos no servidor. */
   sociais: ('google' | 'facebook')[]

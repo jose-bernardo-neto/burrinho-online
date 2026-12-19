@@ -7,15 +7,12 @@ import {
 } from '@burrinho/shared'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
-  faAppleWhole,
   faArrowDown,
   faArrowLeft,
   faArrowUp,
-  faEarthEurope,
   faFlagCheckered,
   faGear,
   faLayerGroup,
-  faPaw,
   faPlus,
   faUsers,
   faXmark,
@@ -26,16 +23,11 @@ import { Botao } from '../componentes/Botao.tsx'
 import { BotaoSom } from '../componentes/BotaoSom.tsx'
 import { Logo } from '../componentes/Logo.tsx'
 import { Rodape } from '../componentes/Rodape.tsx'
+import { ICONES_TEMA } from '../componentes/TemaDaSala.tsx'
 import { criarPartida, criarSala, obterTemas } from '../lib/api.ts'
 import type { Sessao } from '../lib/armazenamento.ts'
 import { tocar } from '../lib/sons.ts'
 import { ERROS_CONFIGURACAO, ERROS_SALA } from '../lib/textos.ts'
-
-const ICONES_TEMA: Record<string, IconDefinition> = {
-  paises: faEarthEurope,
-  animais: faPaw,
-  frutas: faAppleWhole,
-}
 
 const TEMPOS_JOGADA = [10, 15, 30, 60]
 const TEMPOS_INTERROGACAO = [15, 30, 60]

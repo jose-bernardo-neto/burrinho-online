@@ -6,7 +6,6 @@ import {
   faRightFromBracket,
   faRightToBracket,
   faRotateRight,
-  faUser,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useState } from 'react'
@@ -15,6 +14,7 @@ import { BotaoInstalar } from '../componentes/BotaoInstalar.tsx'
 import { BotaoSom } from '../componentes/BotaoSom.tsx'
 import { FundoImagem } from '../componentes/FundoImagem.tsx'
 import { Logo } from '../componentes/Logo.tsx'
+import { MenuUtilizador } from '../componentes/MenuUtilizador.tsx'
 import { Presenca } from '../componentes/Presenca.tsx'
 import { Rodape } from '../componentes/Rodape.tsx'
 import { SeletorTema } from '../componentes/SeletorTema.tsx'
@@ -32,6 +32,7 @@ interface Props {
   aoVoltarASala: () => void
   aoEntrarConta: () => void
   aoSairConta: () => void
+  aoVerSalas: () => void
 }
 
 export function Inicio({
@@ -45,6 +46,7 @@ export function Inicio({
   aoVoltarASala,
   aoEntrarConta,
   aoSairConta,
+  aoVerSalas,
 }: Props) {
   const [regras, setRegras] = useState(false)
   const temConta = utilizador !== null && !utilizador.isAnonymous
@@ -56,13 +58,11 @@ export function Inicio({
       <div className="vidro flex animate-entrar items-center gap-1 self-stretch rounded-2xl p-1.5 sm:absolute sm:top-4 sm:right-4 sm:gap-2 sm:self-auto">
         {temConta ? (
           <>
-            <span
-              className="mr-auto flex min-w-0 items-center gap-2 rounded-full border border-breu-700 px-3 py-1.5 text-breu-100 text-sm sm:mr-0"
-              data-testid="utilizador"
-            >
-              <FontAwesomeIcon icon={faUser} className="text-ouro-400" />
-              <span className="truncate">{utilizador.name}</span>
-            </span>
+            <MenuUtilizador
+              nome={utilizador.name}
+              aoVerSalas={aoVerSalas}
+              className="mr-auto sm:mr-0"
+            />
             <Botao
               variante="fantasma"
               tamanho="sm"

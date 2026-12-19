@@ -17,6 +17,7 @@ import { Botao } from '../componentes/Botao.tsx'
 import { BotaoSom } from '../componentes/BotaoSom.tsx'
 import { Logo } from '../componentes/Logo.tsx'
 import { Rodape } from '../componentes/Rodape.tsx'
+import { TemaDaSala } from '../componentes/TemaDaSala.tsx'
 import { expulsarDaSala, iniciarSala, sairDaSala } from '../lib/api.ts'
 import { tocar } from '../lib/sons.ts'
 import { ERROS_SALA } from '../lib/textos.ts'
@@ -124,6 +125,10 @@ export function Lobby({ sala, eu, ligacao, aoSair, avisar, avisos }: Props) {
         Sala de espera
       </h1>
 
+      <div className="mx-auto w-full max-w-md">
+        <TemaDaSala regras={sala.regras} />
+      </div>
+
       <section className="painel filete-ouro flex animate-subir flex-col items-center gap-5 p-4 sm:p-6">
         <p className="text-breu-300">Partilha o código ou o link com quem vai jogar:</p>
         <button
@@ -209,10 +214,7 @@ export function Lobby({ sala, eu, ligacao, aoSair, avisar, avisos }: Props) {
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-breu-400 text-sm">
-          A ordem de entrada é a ordem dos turnos. Regras: {sala.regras.tempoJogadaSeg}s por jogada,
-          acentos {sala.regras.exigirAcentos ? 'exigidos' : 'ignorados'}.
-        </p>
+        <p className="mt-4 text-breu-400 text-sm">A ordem de entrada é a ordem dos turnos.</p>
       </section>
 
       <div className="flex justify-center pb-6">

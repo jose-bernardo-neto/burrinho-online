@@ -8,6 +8,7 @@ import {
   type PedidoCriarSala,
   type RegrasSala,
   type RespostaSala,
+  type ResumoSala,
   type SalaPublica,
   validarConfiguracao,
 } from '@burrinho/shared'
@@ -139,6 +140,34 @@ export class GestorSalas {
       if (gravada !== null) return this.#resposta(sala, utilizador.id)
     }
     throw new Error('Não foi possível gerar um código de sala livre')
+  }
+
+  /** Salas abertas por este utilizador (como anfitrião), da mais recente para a mais antiga. */
+  async minhas(utilizadorId: string): Promise<ResumoSala[]> {
+    const salas: ResumoSala[] = []
+    for (const codigo of await this.#repositorio.idsDoDono(utilizadorId)) {
+      const registo = await this.#repositorio.obter(codigo)
+      if (!registo || registo.dados.anfitriaoId !== utilizadorId) continue
+      salas.push({ ...(await this.#publica(registo.dados)), atividade: registo.atividade })
+    }
+    return salas.sort((a, b) => b.atividade - a.atividade)
+  }
+
+  get maximoSalas(): number {
+    return this.#maxSalas
+  }
+
+  /** O anfitrião fecha a sala à mão (esteja à espera ou em jogo); todos os ligados saem. */
+  async encerrar(
+    codigo: string,
+    anfitriaoId: string,
+  ): Promise<{ ok: true } | { ok: false; erro: ErroSala }> {
+    const id = normalizarCodigo(codigo)
+    const registo = await this.#repositorio.obter(id)
+    if (!registo) return { ok: false, erro: 'SALA_INEXISTENTE' }
+    if (registo.dados.anfitriaoId !== anfitriaoId) return { ok: false, erro: 'NAO_E_ANFITRIAO' }
+    await this.#fechar(id)
+    return { ok: true }
   }
 
   /** Vista pública da sala para um utilizador (ou para quem ainda não entrou). */

@@ -1,5 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import type { EstadoPartida, MensagemServidor, RespostaSala } from '@burrinho/shared'
+import type {
+  EstadoPartida,
+  MensagemServidor,
+  RespostaMinhasSalas,
+  RespostaSala,
+} from '@burrinho/shared'
 import { montarApp, ORIGEM_TESTE } from '../testes/auxiliares.ts'
 import { ClienteTeste, type ClienteWs, eErro, eEstado, eSala } from '../testes/cliente.ts'
 
@@ -280,6 +285,33 @@ describe('salas: criar e entrar', () => {
       ['AN', true, false],
       ['CV', false, true],
     ])
+  })
+
+  test('as minhas salas: lista só as do anfitrião e só ele as encerra', async () => {
+    const a = await anfitriao()
+    const c1 = await criarSala(a, 'AN')
+    const c2 = await criarSala(a, 'AN')
+    const g = await convidado()
+    await g.pedir('POST', `/api/salas/${c1}/entrar`, { iniciais: 'CV' })
+
+    const lista = await a.pedir<RespostaMinhasSalas>('GET', '/api/salas/minhas')
+    expect(lista.status).toBe(200)
+    if (!lista.corpo.ok) throw new Error('lista falhou')
+    expect(lista.corpo.salas.map((s) => s.codigo).sort()).toEqual([c1, c2].sort())
+    expect(lista.corpo.maximo).toBeGreaterThan(0)
+    // O convidado entrou numa sala, mas não é anfitrião de nenhuma.
+    const doConvidado = await g.pedir<RespostaMinhasSalas>('GET', '/api/salas/minhas')
+    expect(doConvidado.corpo).toEqual({ ok: true, salas: [], maximo: lista.corpo.maximo })
+    expect((await cliente().pedir('GET', '/api/salas/minhas')).status).toBe(401)
+
+    expect((await g.pedir('POST', `/api/salas/${c1}/encerrar`)).status).toBe(403)
+    const fechou = await a.pedir('POST', `/api/salas/${c1}/encerrar`)
+    expect(fechou.corpo).toEqual({ ok: true })
+    expect((await g.pedir('GET', `/api/salas/${c1}`)).status).toBe(404)
+    expect((await a.pedir('POST', `/api/salas/${c1}/encerrar`)).status).toBe(404)
+
+    const depois = await a.pedir<RespostaMinhasSalas>('GET', '/api/salas/minhas')
+    expect(depois.corpo.ok && depois.corpo.salas.map((s) => s.codigo)).toEqual([c2])
   })
 
   test('iniciais repetidas, sala inexistente e entrada repetida', async () => {

@@ -6,6 +6,7 @@ import { Botao } from '../componentes/Botao.tsx'
 import { BotaoSom } from '../componentes/BotaoSom.tsx'
 import { Logo } from '../componentes/Logo.tsx'
 import { Rodape } from '../componentes/Rodape.tsx'
+import { TemaDaSala } from '../componentes/TemaDaSala.tsx'
 import { entrarNaSala, verSala } from '../lib/api.ts'
 import { garantirSessao } from '../lib/auth.ts'
 import { tocar } from '../lib/sons.ts'
@@ -103,6 +104,7 @@ export function EntrarSala({ codigoInicial = '', aoVoltar, aoEntrou }: Props) {
         </label>
 
         {vista && !vista.ok && <p className="text-rubi-300">{ERROS_SALA[vista.erro]}</p>}
+        {sala && <TemaDaSala regras={sala.regras} />}
         {sala && (
           <div className="flex items-center gap-3 rounded-xl bg-breu-800/70 px-4 py-3 text-breu-100">
             <FontAwesomeIcon icon={faUsers} className="text-ouro-400" />

@@ -1,8 +1,10 @@
 import type {
   ConfigPublica,
   Configuracao,
+  ErroSala,
   PedidoCriarSala,
   RespostaCriarPartida,
+  RespostaMinhasSalas,
   RespostaSala,
   TemaResumo,
 } from '@burrinho/shared'
@@ -55,3 +57,18 @@ export const expulsarDaSala = (codigo: string, iniciais: string) =>
   pedidoSala('POST', `/${encodeURIComponent(codigo)}/expulsar`, { iniciais })
 export const iniciarSala = (codigo: string) =>
   pedidoSala('POST', `/${encodeURIComponent(codigo)}/iniciar`)
+
+export async function minhasSalas(): Promise<RespostaMinhasSalas> {
+  const r = await fetch('/api/salas/minhas', { credentials: 'same-origin' })
+  if (r.status === 401) return { ok: false, erro: 'SEM_SESSAO' }
+  if (!r.ok) throw new Error(`Falha ao listar salas (${r.status})`)
+  return (await r.json()) as RespostaMinhasSalas
+}
+
+export async function encerrarSala(codigo: string): Promise<{ ok: boolean; erro?: ErroSala }> {
+  const r = await fetch(`/api/salas/${encodeURIComponent(codigo)}/encerrar`, {
+    method: 'POST',
+    credentials: 'same-origin',
+  })
+  return (await r.json()) as { ok: boolean; erro?: ErroSala }
+}
